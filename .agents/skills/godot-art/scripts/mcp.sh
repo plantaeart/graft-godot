@@ -12,7 +12,7 @@ echo "MCP servers of this project ($config; .mcp.json links to it for Claude Cod
 echo
 cat <<'EOF'
 godot         Godot AI (hi-godot/godot-ai): the open editor and the running game (scenes, nodes, scripts, playtests).
-              Not in mcp.json on purpose: the plugin's dock writes a version-pinned command. Open a game in Godot 4.7+
+              Not in mcp.json on purpose: the plugin's dock writes a version-pinned command. Open a game in Godot
               and press Configure next to your client (Editor Settings > Plugins > godot_ai/mcp_client_scope = project
               keeps the entry in the game); in AFE, paste the dock's "Run this manually" command in MCP & API keys.
 pixel-engine  Pixel Engine (pixelengine.ai): pixel-art sprites and animations. Remote, OAuth sign-in, spends credits.

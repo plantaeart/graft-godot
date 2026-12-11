@@ -34,7 +34,7 @@ just game new <slug> --renderer compat|forward|mobile                   # <games
 just game new <slug> path/to/folder [--renderer compat|forward|mobile]  # anywhere else (an empty folder)
 ```
 
-The renderer is asked in the grill (step 1); pass the answer with `--renderer`: an agent's shell has no terminal, so without the flag the scaffold silently takes Compatibility. In a terminal, `just game new <slug>` alone asks for the renderer itself (Enter picks Compatibility).
+The renderer is asked in the grill (step 1); pass the answer with `--renderer`: an agent's shell has no terminal, so without the flag the scaffold silently takes Compatibility. In a terminal, `just game new` alone asks for the games folder (if none is set), the slug (asked again when bad or already taken) and the renderer (Enter picks Compatibility). A slug that already exists in the games folder is always an error.
 
 **Games never go inside this Graft.** When `just games-dir` says none is set, ask the user for the full path of the folder where their games live through the question tool (a text field, an absolute path, example `/home/<user>/godot-games`), run `just games-dir set <path>`, then scaffold. The command tests the folder before saving it (absolute, outside this Graft, writable) and, with no terminal, fails with the reason: when it does, show the reason and ask for another path through the question tool, never save anything by hand. In a terminal the user can also run `just games-dir set` alone and it asks, and asks again on a bad answer. In AFE, a Dev chat already holds the game's folder: scaffold into it with `just game new <slug> "$PWD/workspace"`.
 
@@ -44,7 +44,7 @@ The script downloads GUT and the Godot AI plugin once (cached in the Graft's `.c
 
 | In the game                       | Is                                                                                                                                                 |
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `project.godot`                   | Godot 4.7, the chosen renderer (Compatibility by default), 640x360 viewport in a 1280x720 window, nearest texture filter, GUT and Godot AI enabled |
+| `project.godot`                   | the Godot version of `scripts/versions.env`, the chosen renderer (Compatibility by default), 640x360 viewport in a 1280x720 window, nearest texture filter, GUT and Godot AI enabled |
 | `scenes/main.tscn`, `src/main.gd` | an empty main scene, so the game runs and the gate has something to run                                                                            |
 | `addons/gut`, `addons/godot_ai`   | the test framework and the Godot AI plugin                                                                                                         |
 | `specs/`                          | the template, `INDEX.md`, `TESTS.md` (generated)                                                                                                   |

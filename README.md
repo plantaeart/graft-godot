@@ -10,7 +10,7 @@ The first focus is 2D pixel art. The Blender MCP is wired for the 3D work to com
 
 ## Requirements
 
-Godot 4.7 or newer, Node 22.18 or newer, [just](https://github.com/casey/just), [uv](https://docs.astral.sh/uv/) (`uvx`), git, `unzip`, `curl`. Optional: Blender with the MCP addon (3D). `just setup` tells what is missing. With Nix and direnv: `direnv allow` gives node and just.
+A recent Godot (observed on the installed 4.8; the version a new game targets is in `.agents/skills/godot-new/scripts/versions.env`), Node 22.18 or newer, [just](https://github.com/casey/just), [uv](https://docs.astral.sh/uv/) (`uvx`), git, `unzip`, `curl`. Optional: Blender with the MCP addon (3D). `just setup` tells what is missing. With Nix and direnv: `direnv allow` gives node and just.
 
 ## Quick start
 
@@ -53,7 +53,7 @@ Every change starts with its spec. Read `docs/spec-driven.md` for the method and
 | `just context`                  | a snapshot of this folder: tools, skills, recipes, games                            |
 | `just setup`                    | checks the tools this Graft needs                                                   |
 | `just games-dir [set [path]]`   | shows, or tests and saves (asks in a terminal) the folder of your games             |
-| `just game new <slug> [folder]` | scaffolds a game in it (or in the folder you name); asks the renderer in a terminal |
+| `just game new [slug] [folder]` | scaffolds a game in it (or in the folder you name); a terminal is asked the games folder, slug and renderer when missing; an existing slug is refused |
 | `just spec <game> ...`          | specs: `check`, `index`, `new`, `next-test`, `show`, `impact`, `status`, `remove`   |
 | `just test <game> <code>`       | the unit and scene tests, or one test by its code                                   |
 | `just verify <game>`            | the gate (`--no-e2e` for a fast loop)                                               |

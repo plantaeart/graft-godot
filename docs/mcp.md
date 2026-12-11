@@ -22,7 +22,7 @@ Godot AI and Blender need the desktop app they drive: they work in a local chat 
 
 ## Godot AI
 
-The scaffold puts the plugin in each game (`addons/godot_ai`, release v4.5.1, hash-checked) and enables it. It needs Godot 4.7 or newer and `uv` (0.9.25 or newer).
+The scaffold puts the plugin in each game (`addons/godot_ai`, release and hash pinned in `.agents/skills/godot-new/scripts/versions.env`) and enables it. It needs a recent Godot (observed on the installed 4.8; re-check after an upgrade) and `uv` (0.9.25 or newer).
 
 1. Import the game in Godot: Project Manager, **Import**, pick the game's `project.godot` (`just game new` prints its path), **Import & Edit**. The plugin's dock opens; its server starts with the editor (HTTP on port 8000, the editor link on 9500).
 2. In the dock, press **Configure** next to your client (or **Configure all**). The entry is a `godot-ai attach` command pinned to the plugin's version and flags: never write it by hand, and reconfigure after a plugin update.

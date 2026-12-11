@@ -31,6 +31,8 @@ grep -q 'res://addons/godot_ai/plugin.cfg' "$game/project.godot" || fail "Godot 
 grep -q 'run/main_scene="res://scenes/main.tscn"' "$game/project.godot" || fail "no main scene"
 grep -q 'default_texture_filter=0' "$game/project.godot" || fail "pixel art needs the nearest filter"
 grep -q '^config/version="0.1.0"$' "$game/project.godot" || fail "a new game does not start at 0.1.0"
+. "$here/versions.env"
+grep -qF "config/features=PackedStringArray(\"$GODOT_VERSION\"," "$game/project.godot" || fail "config/features is not the Godot version of versions.env"
 grep -qxF '## [Unreleased]' "$game/CHANGELOG.md" || fail "no changelog with an Unreleased section"
 grep -q '^\.godot/$' "$game/.gitignore" || fail ".godot/ is not ignored"
 [ -d "$game/.git" ] || fail "the game is not a git repository"
@@ -59,16 +61,17 @@ if command -v just >/dev/null 2>&1; then
 	[ ! -e "$graft/rel-folder" ] || fail "a relative folder landed inside the Graft"
 fi
 
-# On a terminal with no --renderer it asks: a bad answer is refused and asked again, 3 picks Mobile, Enter picks Compatibility.
+# On a terminal it asks what is missing: a bad answer is refused and asked again, 3 picks Mobile, Enter picks Compatibility.
 if command -v python3 >/dev/null 2>&1; then
-	ask() { # ask <folder> <answer>...: scaffold in a pseudo-terminal and print what it showed
+	ask() { # ask <new.sh argument>... -- <answer>...: run new.sh in a pseudo-terminal, answer each prompt, print what it showed
 		python3 - "$here/new.sh" "$@" <<'PY'
 import os, pty, select, sys, time
-script, folder, answers = sys.argv[1], sys.argv[2], [a + "\n" for a in sys.argv[3:]]
+script, rest = sys.argv[1], sys.argv[2:]
+cut = rest.index("--")
+args, answers = rest[:cut], [a + "\n" for a in rest[cut + 1:]]
 pid, fd = pty.fork()
 if pid == 0:
-    pass
-    os.execvp("sh", ["sh", script, "ask-game", folder])
+    os.execvp("sh", ["sh", script] + args)
 out, sent, end = b"", 0, time.time() + 60
 while time.time() < end:
     ready, _, _ = select.select([fd], [], [], 0.3)
@@ -81,19 +84,38 @@ while time.time() < end:
     if not data:
         break
     out += data
-    if out.endswith(b"]: ") and sent < len(answers):
+    if (out.endswith(b": ") or out.endswith(b"[Y/n] ")) and sent < len(answers):
         os.write(fd, answers[sent].encode())
         sent += 1
 print(out.decode().replace("\r", ""))
 PY
 	}
-	shown=$(ask "$tmp/asked-mobile" 9 3) || fail "the terminal run failed"
+	shown=$(ask ask-game "$tmp/asked-mobile" -- 9 3) || fail "the terminal run failed"
 	printf '%s\n' "$shown" | grep -q 'Renderer' || fail "a terminal scaffold with no --renderer did not ask: $shown"
 	printf '%s\n' "$shown" | grep -q 'not a choice' || fail "a bad answer was not refused: $shown"
 	grep -q 'rendering_method="mobile"' "$tmp/asked-mobile/project.godot" || fail "answer 3 did not pick Mobile: $shown"
-	ask "$tmp/asked-default" "" >/dev/null || fail "the terminal run failed"
+	ask ask-game "$tmp/asked-default" -- "" >/dev/null || fail "the terminal run failed"
 	grep -q 'rendering_method="gl_compatibility"' "$tmp/asked-default/project.godot" || fail "Enter did not pick Compatibility"
+
+	# No slug: asked; a bad slug and a taken one are refused and asked again, then the renderer.
+	mkdir -p "$tmp/gd2/taken"
+	shown=$(GRAFT_GODOT_GAMES_DIR=$tmp/gd2 ask -- "Bad Slug" taken fresh-game "") || fail "the terminal run failed"
+	printf '%s\n' "$shown" | grep -q 'not a slug' || fail "a bad slug was not refused: $shown"
+	printf '%s\n' "$shown" | grep -q "game 'taken' already exists" || fail "a taken slug was not refused: $shown"
+	[ -f "$tmp/gd2/fresh-game/project.godot" ] || fail "the game is not at <games folder>/<slug> after the questions: $shown"
+	# No games folder set: the games-folder question comes first.
+	shown=$(XDG_CONFIG_HOME=$tmp/cfg-asked ask -- "$tmp/gd3" "" asked-folder-game "") || fail "the terminal run failed"
+	printf '%s\n' "$shown" | grep -q 'games folder' || fail "no games folder did not ask for one: $shown"
+	[ -f "$tmp/gd3/asked-folder-game/project.godot" ] || fail "the game is not in the games folder just set: $shown"
 fi
+
+# No slug and no terminal: the usage, never a wait. A taken name is an error, even as an empty folder; an explicit empty folder stays allowed.
+out=$("$here/new.sh" 2>&1) && fail "a scaffold with no slug and no terminal was accepted"
+printf '%s\n' "$out" | grep -q 'usage:' || fail "no slug and no terminal does not print the usage: $out"
+mkdir -p "$tmp/gd4/empty-game"
+out=$(GRAFT_GODOT_GAMES_DIR=$tmp/gd4 "$here/new.sh" empty-game 2>&1) && fail "an existing empty game folder was accepted"
+printf '%s\n' "$out" | grep -q "game 'empty-game' already exists" || fail "the duplicate refusal does not name the game: $out"
+"$here/new.sh" empty-game "$tmp/gd4/empty-game" >/dev/null 2>&1 || fail "an explicit empty folder was refused"
 
 out=$("$here/new.sh" nosetting 2>&1) && fail "a scaffold with no games folder and no folder argument was accepted"
 printf '%s\n' "$out" | grep -q 'no games folder is set' || fail "the refusal does not say how to set the games folder: $out"

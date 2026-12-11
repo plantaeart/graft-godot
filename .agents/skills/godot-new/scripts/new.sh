@@ -6,15 +6,13 @@
 #   downloads are cached in <graft>/.cache
 set -eu
 
-GUT_VERSION=9.7.1
-GUT_URL="https://github.com/bitwes/Gut/archive/refs/tags/v$GUT_VERSION.zip"
-GUT_SHA256=14969aa46adc84aa08cdd21b9f6d1a64addd92ae60b36f02d0521ed305aa4086
-# The plugin's exact-tree archive of the release; its hash is pinned here (the editor's updater checks the signed manifest).
-GODOT_AI_VERSION=4.5.1
-GODOT_AI_URL="https://github.com/hi-godot/godot-ai/releases/download/v$GODOT_AI_VERSION/godot-ai-v4-plugin.zip"
-GODOT_AI_SHA256=e3dd6b4a612b92ad5024b2dd40863d5f600308f1fe4252984195bfa611b6bb7f
+GUT_URL_BASE=https://github.com/bitwes/Gut/archive/refs/tags
+GODOT_AI_URL_BASE=https://github.com/hi-godot/godot-ai/releases/download
 
 here=$(cd "$(dirname "$0")" && pwd -P)
+. "$here/versions.env"
+GUT_URL="$GUT_URL_BASE/v$GUT_VERSION.zip"
+GODOT_AI_URL="$GODOT_AI_URL_BASE/v$GODOT_AI_VERSION/godot-ai-v4-plugin.zip"
 graft=$(cd "$here/../../../.." && pwd -P)
 spec=$graft/.agents/skills/godot-spec/scripts/spec.ts
 cache=$graft/.cache
@@ -34,18 +32,21 @@ fetch() {
 	if [ "$(sha256 "$cache/$2.part")" != "$3" ]; then rm -f "$cache/$2.part"; die "$2 does not match its pinned sha256"; fi
 	mv "$cache/$2.part" "$cache/$2"
 }
-# render <template> <destination>: fills {{TITLE}}, {{GRAFT}}, {{RENDERER}} and {{RENDERER_FEATURE}}.
+# render <template> <destination>: fills {{TITLE}}, {{GRAFT}}, {{GODOT}}, {{RENDERER}} and {{RENDERER_FEATURE}}.
 render() {
-	sed -e "s|{{TITLE}}|$title|g" -e "s|{{GRAFT}}|$graft|g" -e "s|{{RENDERER}}|$method|g" \
+	sed -e "s|{{TITLE}}|$title|g" -e "s|{{GRAFT}}|$graft|g" -e "s|{{GODOT}}|$GODOT_VERSION|g" -e "s|{{RENDERER}}|$method|g" \
 		-e "s|{{RENDERER_FEATURE}}|$feature|g" "$here/../templates/$1" >"$game/$2"
 }
 
-usage="usage: new.sh <slug> [folder] [--renderer compat|forward|mobile]   (slug: lowercase letters, digits and dashes)"
-slug=${1:-}
-case "$slug" in
-'' | -* | *[!a-z0-9-]*) die "$usage" ;;
+usage="usage: new.sh [slug] [folder] [--renderer compat|forward|mobile]   (slug: lowercase letters, digits and dashes; a terminal is asked what is missing)"
+interactive=
+if [ -t 0 ] && [ -t 2 ]; then interactive=1; fi
+slug=
+case "${1:-}" in '' | -*) ;; *)
+	slug=$1
+	shift
+	;;
 esac
-shift
 renderer= folder=
 while [ $# -gt 0 ]; do
 	case "$1" in
@@ -62,10 +63,41 @@ while [ $# -gt 0 ]; do
 	esac
 done
 case "$renderer" in '' | compat | forward | mobile) ;; *) die "$usage" ;; esac
+[ -n "$slug" ] || [ -n "$interactive" ] || die "$usage"
+base=
+if [ -z "$folder" ]; then
+	base=$("$here/games-dir.sh" resolve 2>/dev/null) || {
+		[ -n "$interactive" ] || die "no games folder is set: run just games-dir set <absolute path>, or pass a folder"
+		"$here/games-dir.sh" set || die "cancelled: no game created"
+		base=$("$here/games-dir.sh" resolve) || die "no games folder is set: run just games-dir set <absolute path>, or pass a folder"
+	}
+fi
+# The slug is asked on a terminal when missing; a bad or taken one is asked again there, and refused when it came from the command line.
+asked=
+while :; do
+	if [ -z "$slug" ]; then
+		[ -n "$interactive" ] || die "$usage"
+		printf 'Game slug (lowercase letters, digits, dashes): ' >&2
+		read -r slug || {
+			echo >&2
+			die "cancelled: no game created"
+		}
+		[ -n "$slug" ] || die "cancelled: no game created"
+		asked=1
+	fi
+	problem=
+	case "$slug" in
+	-* | *[!a-z0-9-]*) problem="not a slug: lowercase letters, digits and dashes only" ;;
+	*) if [ -n "$base" ] && [ -e "$base/$slug" ]; then problem="game '$slug' already exists at $base/$slug"; fi ;;
+	esac
+	[ -z "$problem" ] && break
+	[ -n "$asked" ] || die "$problem"
+	echo "$problem" >&2
+	slug=
+done
 if [ -n "$folder" ]; then
 	game=$folder
 else
-	base=$("$here/games-dir.sh" resolve) || die "no games folder is set: run just games-dir set <absolute path>, or pass a folder"
 	game=$base/$slug
 fi
 parent=$game
@@ -143,7 +175,7 @@ git -C "$game" symbolic-ref HEAD refs/heads/main
 game=$(cd "$game" && pwd -P)
 cat <<EOF
 Created $game
-  "$title": Godot 4.7, $feature renderer, 640x360 pixel art defaults, GUT $GUT_VERSION and Godot AI $GODOT_AI_VERSION enabled, specs/ ready.
+  "$title": Godot $GODOT_VERSION, $feature renderer, 640x360 pixel art defaults, GUT $GUT_VERSION and Godot AI $GODOT_AI_VERSION enabled, specs/ ready.
 Next
   1. Import it in Godot (the editor opens a project by its path):
      Project Manager > Import > pick  $game/project.godot  > Import & Edit

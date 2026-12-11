@@ -45,10 +45,10 @@ spec project *args:
 games-dir *args:
     @sh '{{justfile_directory()}}/.agents/skills/godot-new/scripts/games-dir.sh' "$@"
 
-# Scaffold a game at <games folder>/<slug> (or at the folder you name): GUT, the Godot AI plugin, specs/, a justfile, a git repository. `just game new <slug> [folder] [--renderer compat|forward|mobile]` (a terminal is asked the renderer when the flag is missing); prints the path to import in Godot
+# Scaffold a game at <games folder>/<slug> (or at the folder you name): GUT, the Godot AI plugin, specs/, a justfile, a git repository. `just game new [slug] [folder] [--renderer compat|forward|mobile]`: a terminal is asked what is missing (games folder, slug, renderer), and a slug that already exists is refused; prints the path to import in Godot
 [no-cd]
 [positional-arguments]
-game new slug *args:
+game new *args:
     #!/usr/bin/env bash
     sh '{{justfile_directory()}}/.agents/skills/godot-new/scripts/new.sh' "${@:2}"
 
