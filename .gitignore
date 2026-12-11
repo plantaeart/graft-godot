@@ -1,0 +1,9 @@
+.env
+.direnv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.afe-builds/
+.afe/
+# The downloads the scaffold caches
+.cache/
