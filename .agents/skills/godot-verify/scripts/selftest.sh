@@ -120,6 +120,13 @@ printf 'extends RefCounted\n\n\nvar   ugly   =   1\n' >"$game/src/ugly.gd"
 failed 'an unformatted script fails the gate at lint' lint --no-e2e
 rm "$game/src/ugly.gd"
 
+mkdir -p "$game/assets/source" "$game/assets/sprites"
+echo '{"palette": {"k": "#102030"}, "animations": {"idle": [["k"]]}}' >"$game/assets/source/dot.json"
+failed 'a sprite spec without its sheet fails the gate at art' art --no-e2e
+python3 "$graft/.agents/skills/godot-art/scripts/sprite.py" "$game/assets/source/dot.json" "$game/assets/sprites" >/dev/null
+passed 'a sprite spec with its sheet passes the art step' --only art
+rm -r "$game/assets/source" "$game/assets/sprites/dot_idle.png"
+
 mkdir -p "$game/test/e2e"
 cat >"$game/test/e2e/test_main_scene.gd" <<'EOF'
 extends GutTest

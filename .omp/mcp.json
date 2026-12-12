@@ -1,9 +1,5 @@
 {
 	"mcpServers": {
-		"pixel-engine": {
-			"type": "http",
-			"url": "https://api.pixelengine.ai/functions/v1/mcp"
-		},
 		"blender": {
 			"type": "stdio",
 			"command": "uvx",

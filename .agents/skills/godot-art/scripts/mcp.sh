@@ -15,15 +15,14 @@ godot         Godot AI (hi-godot/godot-ai): the open editor and the running game
               Not in mcp.json on purpose: the plugin's dock writes a version-pinned command. Open a game in Godot
               and press Configure next to your client (Editor Settings > Plugins > godot_ai/mcp_client_scope = project
               keeps the entry in the game); in AFE, paste the dock's "Run this manually" command in MCP & API keys.
-pixel-engine  Pixel Engine (pixelengine.ai): pixel-art sprites and animations. Remote, OAuth sign-in, spends credits.
 blender       MCP for Blender (ahujasid/mcp-for-blender): the open Blender through its addon (localhost:9876).
               Addon: uvx mcp-for-blender install-addon   (Flatpak: BLENDERMCP_ADDONS_DIR=~/.var/app/org.blender.Blender/
               config/blender/<version>/scripts/addons)
 
-omp           reads .omp/mcp.json from the Graft root: start omp here; sign in to pixel-engine with /mcp reauth pixel-engine
-Claude Code   reads .mcp.json: approve the servers on first use; sign in with /mcp
-AFE           MCP & API keys, by hand, once: pixel-engine (web address, OAuth sign-in) and blender (program uvx
-              mcp-for-blender, variable DISABLE_TELEMETRY=true); godot as above. Local chats only for godot and blender.
+omp           reads .omp/mcp.json from the Graft root: start omp here
+Claude Code   reads .mcp.json: approve the servers on first use
+AFE           MCP & API keys, by hand, once: blender (program uvx mcp-for-blender, variable DISABLE_TELEMETRY=true);
+              godot as above. Local chats only.
 EOF
 if [ -f "$config" ]; then
 	echo

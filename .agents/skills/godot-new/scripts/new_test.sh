@@ -35,6 +35,7 @@ grep -q '^config/version="0.1.0"$' "$game/project.godot" || fail "a new game doe
 grep -qF "config/features=PackedStringArray(\"$GODOT_VERSION\"," "$game/project.godot" || fail "config/features is not the Godot version of versions.env"
 grep -qxF '## [Unreleased]' "$game/CHANGELOG.md" || fail "no changelog with an Unreleased section"
 grep -q '^\.godot/$' "$game/.gitignore" || fail ".godot/ is not ignored"
+grep -q '^assets/gallery\.html$' "$game/.gitignore" || fail "assets/gallery.html is not ignored"
 [ -d "$game/.git" ] || fail "the game is not a git repository"
 [ "$(git -C "$game" symbolic-ref HEAD)" = "refs/heads/main" ] || fail "the game is not on main"
 grep -q "^GRAFT := \"$graft\"$" "$game/justfile" || fail "the game's justfile does not point at the Graft"

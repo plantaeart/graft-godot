@@ -19,7 +19,7 @@ Ask through the question tool (`grilling` skill), the whole frontier per round, 
 - Renderer: Compatibility (OpenGL; recommended for 2D pixel art, web export and low-end devices), Forward+ (desktop 3D, most features) or Mobile. It can be changed later but scenes may need adjusting.
 - Audio: music and effects, or none for the first playable.
 
-Facts are yours to find (what Pixel Engine, the Godot AI tools and GUT can do); decisions are the user's.
+Facts are yours to find (what `just art`, the Godot AI tools and GUT can do); decisions are the user's.
 
 ## 2. Write the design brief
 
@@ -62,7 +62,7 @@ Offline or behind a proxy: the script names the two zips it wants; put them in t
 
 ## 5. Build the first playable
 
-Per spec, in dependency order: `just spec status <code> approved`, tests red (`godot-testing`), code green, `just spec status <code> implemented`, `just spec index`, `just verify` (`godot-verify`). Sprites and animations come from Pixel Engine (`godot-art`); scenes and playtests from the Godot AI tools. Hand-over at each spec. No commit unless the user asks (`godot-commit`).
+Per spec, in dependency order: `just spec status <code> approved`, tests red (`godot-testing`), code green, `just spec status <code> implemented`, `just spec index`, `just verify` (`godot-verify`). Sprites, animations and sound come from `just art` (`godot-art`); scenes and playtests from the Godot AI tools. Hand-over at each spec. No commit unless the user asks (`godot-commit`).
 
 ## Never
 

@@ -3,7 +3,7 @@
 afe: 0.57.0
 id: graft-godot
 title: Graft Godot
-description: Create 2D (and 3D) Godot games from idea to release with spec-driven development, a deterministic verify gate, and the Godot AI, Pixel Engine and Blender MCP servers.
+description: Create 2D (and 3D) Godot games from idea to release with spec-driven development, a deterministic verify gate, and the Godot AI and Blender MCP servers, and sprites and sound written as code.
 # AFE-level settings of this deployment (only the default Graft's apply):
 # approval: ask # ask (with "Allow for this session") | yolo (never ask)
 # assisted: false # true: new chats are guided, the assistant only answers with questions to click

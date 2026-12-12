@@ -1,6 +1,6 @@
 # Graft Godot
 
-What this repo does: it builds Godot games with an agent, from the idea to the release. It scaffolds a game (`just game new <slug>`), keeps specs as the source of truth of what the game does (`just spec`), proves them with GUT tests and a deterministic gate (`just verify`), and drives three MCP servers: Godot AI (the open editor and the running game), Pixel Engine (pixel-art sprites and animations) and MCP for Blender (3D). The first focus is 2D pixel art; the Blender MCP is wired for the 3D work to come.
+What this repo does: it builds Godot games with an agent, from the idea to the release. It scaffolds a game (`just game new <slug>`), keeps specs as the source of truth of what the game does (`just spec`), proves them with GUT tests and a deterministic gate (`just verify`), drives two MCP servers, Godot AI (the open editor and the running game) and MCP for Blender (3D), and writes pixel-art sprites, frame animations, sound effects and music loops as code (`just art`). The first focus is 2D pixel art; the Blender MCP is wired for the 3D work to come.
 
 This folder is a **Graft**: its agent part (skills, `justfile` recipes) is what a chat loads. It has no UI part: `afe.yaml` only gives it a title, a description and prompt cards.
 
@@ -20,12 +20,12 @@ This folder is a **Graft**: its agent part (skills, `justfile` recipes) is what 
 
 ## Commands (justfile)
 
-`just context`, `just setup` (the tools this Graft needs), `just games-dir [set <path>|clear]`, `just game new <slug> [folder]`, `just spec <game> ...`, `just test <game> <code>`, `just verify <game> [options]`, `just version <game> <level>`, `just mcp [--test]`, `just selftest` (this Graft's own tests), `just skills-add|update|install`.
+`just context`, `just setup` (the tools this Graft needs), `just games-dir [set <path>|clear]`, `just game new <slug> [folder]`, `just spec <game> ...`, `just test <game> <code>`, `just verify <game> [options]`, `just art sprite|sfx|music|gallery <game> ...`, `just version <game> <level>`, `just mcp [--test]`, `just selftest` (this Graft's own tests), `just skills-add|update|install`.
 
 ## Layout
 
 - Games live outside this repo, in the user's games folder (`<games folder>/<slug>/`, each its own git repository): `project.godot`, `src/`, `scenes/`, `assets/`, `test/unit|scene|e2e/`, `specs/`, `docs/design/`, `addons/` (GUT and the Godot AI plugin), its own `AGENTS.md` and `justfile`.
-- `.agents/skills/`: `godot-new` (the idea to the first specs), `godot-spec` (spec-driven development and its tool), `godot-testing` (GUT, test first), `godot-verify` (the gate), `godot-art` (Pixel Engine and Blender pipelines, the MCP servers), `godot-version`, `godot-commit`, `godot-commit-target` (which repository a commit is for), `godot-delegation-plan`, `get-context`; third-party `grill-me`, `grilling`, `deslop`; the AFE-owned `afe-modules`.
+- `.agents/skills/`: `godot-new` (the idea to the first specs), `godot-spec` (spec-driven development and its tool), `godot-testing` (GUT, test first), `godot-verify` (the gate), `godot-art` (sprites, sound and Blender pipelines, the MCP servers), `godot-version`, `godot-commit`, `godot-commit-target` (which repository a commit is for), `godot-delegation-plan`, `get-context`; third-party `grill-me`, `grilling`, `deslop`; the AFE-owned `afe-modules`.
 - `.omp/mcp.json`: the MCP servers of this project (omp reads it; `.mcp.json` links to it for Claude Code).
 - `docs/`: `spec-driven.md` (the method), `mcp.md` (the servers).
 - `.cache/`: the downloads of the scaffold (ignored).
@@ -36,7 +36,6 @@ This folder is a **Graft**: its agent part (skills, `justfile` recipes) is what 
 - Spec first (SDD): every change of what a game does starts with its spec (`godot-spec`: feature = new spec, refactor = `refs`/`related` update with "no behavior change", bug = the missing rule). The spec is part of the plan the user approves, the tests carry the spec's test codes, and the spec changes in the same change as the code. **Once the spec is written, STOP** (show it through the question tool, in full) **until the user explicitly accepts it**: no test, no code before. Approving the plan is not accepting the spec. Never mark a spec `implemented` without the tests that prove it (`just spec check` enforces it).
 - TDD: write the failing test from the spec first, run it red for the expected reason (`just test <code>`), implement, run it green (`godot-testing`).
 - Gate before "done": `just verify` (`godot-verify`: import, script sweep, lint, unit, scene, e2e). `--no-e2e` between edits, the full gate before a hand-over. If a check fails, fix the immediate cause and loop: never declare done on a FAIL. Headless mode shows no picture: the user plays the game, and you guide them.
-- Pixel Engine spends the user's credits: check the balance, state the cost, and ask before a batch (`godot-art`).
 - **Never commit, tag, push, open a PR or bump a version on your own initiative**, not when a task is done, not to "offer" it. Work ends with a hand-over (what changed, what was verified, what was not, the risks), a one-line commit message, and a stop. Only on the user's explicit request does `godot-commit` run, and only the answer "Run it for me" lets a command run.
 - Grilling, clarifying and any user decision: through the question tool (`ask`), the whole frontier in one call, 2 to 5 options per question, recommended option first. Plain text only when no question tool exists.
 - Keep the todo list current: any work of 3 steps or more starts with one, and each task is marked done in the turn it finishes.

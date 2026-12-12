@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Deterministic gate of a Godot game: import, scripts, lint, unit, scene, e2e. Prints PASS or FAIL per step, stops at
+# Deterministic gate of a Godot game: import, scripts, art, lint, unit, scene, e2e. Prints PASS or FAIL per step, stops at
 # the first failure and shows its first lines. Exit 1 on a failure, 2 on a usage error.
 # Usage: verify.sh <game> [--no-e2e] [--only step[,step...]] [--grep NAME]
 #   --no-e2e   skip the e2e step (the loop between edits)
-#   --only     run only these steps: import, scripts, lint, unit, scene, e2e
+#   --only     run only these steps: import, scripts, art, lint, unit, scene, e2e
 #   --grep     run only the tests whose name contains NAME (unit, scene and e2e), as --grep T_GOD_UNIT_004
 # GODOT overrides the godot binary. Needs uvx for the lint step (gdtoolkit).
 set -uo pipefail
@@ -42,6 +42,16 @@ step_scripts() {
 	"${limit[@]}" "$godot" --headless --path "$game" --script "$here/check_scripts.gd"
 }
 
+# Every sprite spec in assets/source/ still renders to the sheets in assets/sprites/ (sprite.py --check).
+step_art() {
+	local spec failed=0
+	for spec in "$game"/assets/source/*.json; do
+		[ -f "$spec" ] && grep -q '"animations"' "$spec" || continue
+		python3 "$here/../../godot-art/scripts/sprite.py" "$spec" "$game/assets/sprites" --check || failed=1
+	done
+	return $failed
+}
+
 step_lint() {
 	local files
 	# Every script of the game, outside the plugins, as paths from the game (how gdlint reports them).
@@ -75,16 +85,16 @@ step_e2e() {
 	! grep -q -E "$godot_errors" "$logs/e2e.log"
 }
 
-steps=(import scripts lint unit scene e2e)
+steps=(import scripts art lint unit scene e2e)
 if [ ${#only[@]} -gt 0 ]; then
 	selected=()
 	for step in "${only[@]}"; do
-		type "step_$step" >/dev/null 2>&1 || { echo "FAIL: unknown step $step (import, scripts, lint, unit, scene, e2e)" >&2; exit 2; }
+		type "step_$step" >/dev/null 2>&1 || { echo "FAIL: unknown step $step (import, scripts, art, lint, unit, scene, e2e)" >&2; exit 2; }
 		selected+=("$step")
 	done
 	steps=("${selected[@]}")
 elif [ "${no_e2e:-0}" = 1 ]; then
-	steps=(import scripts lint unit scene)
+	steps=(import scripts art lint unit scene)
 fi
 
 began=$SECONDS

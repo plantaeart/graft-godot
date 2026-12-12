@@ -10,8 +10,17 @@ context:
 setup:
     #!/bin/sh
     if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then ok=$(printf '\033[32m'); bad=$(printf '\033[31m'); off=$(printf '\033[0m'); else ok=; bad=; off=; fi
-    for t in git just node npx godot uvx unzip curl; do
+    for t in git just node npx godot uvx unzip curl python3 ffmpeg; do
         if command -v "$t" >/dev/null; then echo "${ok}ok${off}      $t"; else echo "${bad}MISSING${off} $t"; fi
+    done
+    for m in PIL numpy; do
+        if python3 -c "import $m" 2>/dev/null; then echo "${ok}ok${off}      python $m"; else echo "${bad}MISSING${off} python $m (pip install pillow numpy)"; fi
+    done
+    # pinned, and fetched only when missing, so a seed keeps its sound and setup works offline
+    for p in jsfxr@1.4.1:jsfxr:jsfxr @google/model-viewer@4.4.0:modelviewer:@google/model-viewer; do
+        pkg=${p%%:*}; rest=${p#*:}; dir=${rest%%:*}; name=${rest#*:}
+        [ -d ".cache/$dir/node_modules/$name" ] || npm install --silent --no-audit --no-fund --prefix ".cache/$dir" "$pkg" >/dev/null 2>&1
+        if [ -d ".cache/$dir/node_modules/$name" ]; then echo "${ok}ok${off}      $name (.cache/$dir)"; else echo "${bad}MISSING${off} $name (npm install --prefix .cache/$dir $pkg)"; fi
     done
     if [ -n "${IN_NIX_SHELL:-}${DIRENV_DIR:-}" ]; then echo "nix shell: loaded"; else echo "nix shell: not loaded (optional: direnv allow)"; fi
     for s in .agents/skills/*; do
@@ -71,6 +80,13 @@ test project *args:
 version project level:
     @bash '{{justfile_directory()}}/.agents/skills/godot-version/scripts/bump.sh' '{{level}}' '{{project}}'
 
+# Art and sound of a game, written as code: `just art sprite|sfx|music|gallery <game> ...` (sprite sheets from a character grid spec, sfxr sound effects, chiptune loops, one HTML page of all assets; formats in the godot-art skill)
+[no-cd]
+[positional-arguments]
+art *args:
+    #!/usr/bin/env bash
+    bash '{{justfile_directory()}}/.agents/skills/godot-art/scripts/art.sh' "$@"
+
 # The MCP servers: what each is for, the entries of this project, how each harness gets them; --test checks that they answer
 [positional-arguments]
 mcp *args:
@@ -79,6 +95,7 @@ mcp *args:
 # This Graft's own tests: the spec tool and the probe, the scripts, then a throwaway game through the real gate (needs Godot)
 selftest:
     @node --test '{{justfile_directory()}}/.agents/skills/godot-spec/scripts/spec.test.ts' '{{justfile_directory()}}/.agents/skills/godot-art/scripts/mcp-test.test.ts'
+    @cd '{{justfile_directory()}}/.agents/skills/godot-art/scripts' && python3 -m unittest assets_test
     @cd '{{justfile_directory()}}' && find .agents/skills -name '*.gd' -not -path '.agents/skills/afe-modules/*' | xargs uvx --from gdtoolkit gdlint
     @cd '{{justfile_directory()}}' && find .agents/skills -name '*.gd' -not -path '.agents/skills/afe-modules/*' | xargs uvx --from gdtoolkit gdformat --check
     @bash '{{justfile_directory()}}/.agents/skills/godot-new/scripts/games-dir_test.sh'

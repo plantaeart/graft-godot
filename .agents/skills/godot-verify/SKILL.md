@@ -1,6 +1,6 @@
 ---
 name: godot-verify
-description: Use before declaring any change to a Godot game done, and after every fix loop. Runs the deterministic gate (import, scripts, lint, unit, scene, e2e: no LLM, no MCP) with `just verify` and reports PASS or FAIL per step with the first failure.
+description: Use before declaring any change to a Godot game done, and after every fix loop. Runs the deterministic gate (import, scripts, art, lint, unit, scene, e2e: no LLM, no MCP) with `just verify` and reports PASS or FAIL per step with the first failure.
 ---
 
 # Verify
@@ -17,6 +17,7 @@ Script: `.agents/skills/godot-verify/scripts/verify.sh`. Needs `godot` on the PA
 | --------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------- |
 | `import`  | `godot --headless --import`: imports every asset, rebuilds `.godot/` (the build)             | Godot prints a script or engine error              |
 | `scripts` | `check_scripts.gd` loads and reloads every script outside `addons/`                          | a script has a parse or type error                 |
+| `art`     | `sprite.py --check` on every sprite spec in `assets/source/`: the sheet in `assets/sprites/` is what it renders to | a spec changed without its sheet, or a sheet is missing |
 | `lint`    | `gdlint` and `gdformat --check` (gdtoolkit, through `uvx`) on every script outside `addons/` | a rule is broken, or a file is not formatted       |
 | `unit`    | GUT on `test/unit`                                                                           | a test fails, or the folder runs nothing           |
 | `scene`   | GUT on `test/scene`                                                                          | same                                               |
@@ -28,7 +29,7 @@ Script: `.agents/skills/godot-verify/scripts/verify.sh`. Needs `godot` on the PA
 - `--no-e2e` is the loop between edits; the full gate is required before a hand-over.
 - One test by its code is the TDD loop: `just test T-GOD-UNIT-004` inside a game, `just test <game> T-GOD-UNIT-004` from the Graft (the same as `just verify <game> --only unit --grep T-GOD-UNIT-004`).
 - A test folder that does not exist yet is "no tests yet". One that exists and runs nothing fails the gate: never create an empty `test/` folder.
-- `--only import,lint` runs the given steps only.
+- `--only import,art,lint` runs the given steps only.
 
 ## What it does not cover
 
