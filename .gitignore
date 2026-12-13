@@ -7,3 +7,6 @@ __pycache__/
 .afe/
 # The downloads the scaffold caches
 .cache/
+node_modules/
+test-results/
+playwright-report/

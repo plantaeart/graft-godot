@@ -4,7 +4,7 @@ default:
 
 # Repo context for agents: environment, skills, recipes
 context:
-    sh .agents/skills/get-context/scripts/get-context.sh
+    bash .agents/skills/afe-get-context/scripts/context.sh
 
 # Check the tools this repo needs (and whether the optional Nix shell is loaded)
 setup:
@@ -47,62 +47,62 @@ skills-install:
 [positional-arguments]
 spec project *args:
     #!/usr/bin/env bash
-    node '{{justfile_directory()}}/.agents/skills/godot-spec/scripts/spec.ts' --root "$1" "${@:2}"
+    node '{{justfile_directory()}}/.agents/skills/afe-godot-spec/scripts/spec.ts' --root "$1" "${@:2}"
 
 # The folder of your games (a game is <folder>/<slug>, its own git repository): `just games-dir` shows it, `set [absolute path]` tests and saves it (asks, and asks again on a bad one, in a terminal), `clear` forgets it
 [positional-arguments]
 games-dir *args:
-    @sh '{{justfile_directory()}}/.agents/skills/godot-new/scripts/games-dir.sh' "$@"
+    @sh '{{justfile_directory()}}/.agents/skills/afe-godot-new/scripts/games-dir.sh' "$@"
 
 # Scaffold a game at <games folder>/<slug> (or at the folder you name): GUT, the Godot AI plugin, specs/, a justfile, a git repository. `just game new [slug] [folder] [--renderer compat|forward|mobile]`: a terminal is asked what is missing (games folder, slug, renderer), and a slug that already exists is refused; prints the path to import in Godot
 [no-cd]
 [positional-arguments]
 game new *args:
     #!/usr/bin/env bash
-    sh '{{justfile_directory()}}/.agents/skills/godot-new/scripts/new.sh' "${@:2}"
+    sh '{{justfile_directory()}}/.agents/skills/afe-godot-new/scripts/new.sh' "${@:2}"
 
 # The deterministic gate of a game: import, scripts, lint, unit, scene, e2e (as `just verify <game> --no-e2e`)
 [no-cd]
 [positional-arguments]
 verify project *args:
     #!/usr/bin/env bash
-    bash '{{justfile_directory()}}/.agents/skills/godot-verify/scripts/verify.sh' "$@"
+    bash '{{justfile_directory()}}/.agents/skills/afe-godot-verify/scripts/verify.sh' "$@"
 
 # Unit and scene tests of a game, or one test by its code: `just test <game> T-GOD-UNIT-004`
 [no-cd]
 [positional-arguments]
 test project *args:
     #!/usr/bin/env bash
-    bash '{{justfile_directory()}}/.agents/skills/godot-verify/scripts/verify.sh' "$1" --only unit,scene "${@:2}"
+    bash '{{justfile_directory()}}/.agents/skills/afe-godot-verify/scripts/verify.sh' "$1" --only unit,scene "${@:2}"
 
 # Bump the version of a game: major | minor | patch | fix (project.godot and CHANGELOG.md; you commit and tag)
 [no-cd]
 version project level:
-    @bash '{{justfile_directory()}}/.agents/skills/godot-version/scripts/bump.sh' '{{level}}' '{{project}}'
+    @bash '{{justfile_directory()}}/.agents/skills/afe-godot-version/scripts/bump.sh' '{{level}}' '{{project}}'
 
-# Art and sound of a game, written as code: `just art sprite|sfx|music|gallery <game> ...` (sprite sheets from a character grid spec, sfxr sound effects, chiptune loops, one HTML page of all assets; formats in the godot-art skill)
+# Art and sound of a game, written as code: `just art sprite|sfx|music|gallery <game> ...` (sprite sheets from a character grid spec, sfxr sound effects, chiptune loops, one HTML page of all assets; formats in the afe-godot-art skill)
 [no-cd]
 [positional-arguments]
 art *args:
     #!/usr/bin/env bash
-    bash '{{justfile_directory()}}/.agents/skills/godot-art/scripts/art.sh' "$@"
+    bash '{{justfile_directory()}}/.agents/skills/afe-godot-art/scripts/art.sh' "$@"
 
 # The MCP servers: what each is for, the entries of this project, how each harness gets them; --test checks that they answer
 [positional-arguments]
 mcp *args:
-    @bash '{{justfile_directory()}}/.agents/skills/godot-art/scripts/mcp.sh' "$@"
+    @bash '{{justfile_directory()}}/.agents/skills/afe-godot-art/scripts/mcp.sh' "$@"
 
 # This Graft's own tests: the spec tool and the probe, the scripts, then a throwaway game through the real gate (needs Godot)
 selftest:
-    @node --test '{{justfile_directory()}}/.agents/skills/godot-spec/scripts/spec.test.ts' '{{justfile_directory()}}/.agents/skills/godot-art/scripts/mcp-test.test.ts'
-    @cd '{{justfile_directory()}}/.agents/skills/godot-art/scripts' && python3 -m unittest assets_test
+    @node --test '{{justfile_directory()}}/.agents/skills/afe-godot-spec/scripts/spec.test.ts' '{{justfile_directory()}}/.agents/skills/afe-godot-art/scripts/mcp-test.test.ts'
+    @cd '{{justfile_directory()}}/.agents/skills/afe-godot-art/scripts' && python3 -m unittest assets_test
     @cd '{{justfile_directory()}}' && find .agents/skills -name '*.gd' -not -path '.agents/skills/afe-modules/*' | xargs uvx --from gdtoolkit gdlint
     @cd '{{justfile_directory()}}' && find .agents/skills -name '*.gd' -not -path '.agents/skills/afe-modules/*' | xargs uvx --from gdtoolkit gdformat --check
-    @bash '{{justfile_directory()}}/.agents/skills/godot-new/scripts/games-dir_test.sh'
-    @sh '{{justfile_directory()}}/.agents/skills/godot-new/scripts/new_test.sh'
-    @bash '{{justfile_directory()}}/.agents/skills/godot-version/scripts/bump_test.sh'
-    @bash '{{justfile_directory()}}/.agents/skills/godot-commit/scripts/ship_test.sh'
-    @bash '{{justfile_directory()}}/.agents/skills/godot-commit-target/scripts/target_test.sh'
-    @bash '{{justfile_directory()}}/.agents/skills/godot-delegation-plan/scripts/check-plan-specs_test.sh'
-    @bash '{{justfile_directory()}}/.agents/skills/godot-art/scripts/sheet2frames_test.sh'
-    @bash '{{justfile_directory()}}/.agents/skills/godot-verify/scripts/selftest.sh'
+    @bash '{{justfile_directory()}}/.agents/skills/afe-godot-new/scripts/games-dir_test.sh'
+    @sh '{{justfile_directory()}}/.agents/skills/afe-godot-new/scripts/new_test.sh'
+    @bash '{{justfile_directory()}}/.agents/skills/afe-godot-version/scripts/bump_test.sh'
+    @bash '{{justfile_directory()}}/.agents/skills/afe-godot-commit/scripts/ship_test.sh'
+    @bash '{{justfile_directory()}}/.agents/skills/afe-godot-commit-target/scripts/target_test.sh'
+    @bash '{{justfile_directory()}}/.agents/skills/afe-godot-delegation-plan/scripts/check-plan-specs_test.sh'
+    @bash '{{justfile_directory()}}/.agents/skills/afe-godot-art/scripts/sheet2frames_test.sh'
+    @bash '{{justfile_directory()}}/.agents/skills/afe-godot-verify/scripts/selftest.sh'

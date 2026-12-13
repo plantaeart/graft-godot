@@ -1,5 +1,0 @@
-# Godot 4 rebuilds this cache on import (the editor, or `godot --headless --import`).
-.godot/
-
-# Written by `just art gallery`: every asset on one page, rebuilt on demand.
-assets/gallery.html

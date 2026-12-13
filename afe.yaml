@@ -16,10 +16,10 @@ include: []
 cards:
   - title: New 2D game
     description: From the idea to a scaffolded project and its first specs
-    prompt: "I want to create a new 2D game. Use the godot-new skill: grill me on the idea first, then write the design brief, scaffold the project and write the first specs."
+    prompt: "I want to create a new 2D game. Use the afe-godot-new skill: grill me on the idea first, then write the design brief, scaffold the project and write the first specs."
   - title: Add a feature to my game
     description: Spec first, then tests, then code
-    prompt: "I want to add a feature to my game. Use the godot-spec skill: write the spec first and stop until I accept it."
+    prompt: "I want to add a feature to my game. Use the afe-godot-spec skill: write the spec first and stop until I accept it."
   - title: Check my game
     description: "The verify gate: import, scripts, lint, unit, scene, e2e"
     prompt: "Run the verify gate on my game and report PASS or FAIL for each step, with the first failure."
@@ -29,7 +29,7 @@ cards:
 #     pvc: my-graft-claim # Kubernetes workers only: the existing claim (read-only, many readers) that holds a `path:` folder
 # version: 1.2.0 # shown in Settings (default: `git describe` of this folder)
 # description: One line about this Graft, shown when it is installed and listed.
-# logo: assets/logo.svg # sidebar image (svg, png, webp, jpg), relative to this folder
+logo: assets/logo.svg # sidebar image (svg, png, webp, jpg), relative to this folder
 # icon: assets/favicon.ico # browser tab icon, shown once signed in (default: logo, then the AFE icon); only the default Graft's
 # auth: none # login mode: none | accounts | oidc | ./auth/x.ts (a plugin of this folder); AFE_AUTH in the environment must equal it or be unset (in a compose deploy, `.env` is used when AFE_AUTH is set there, and AFE then refuses to start if it differs); see AFE's docs/auth.md
 # Turn AFE's own modules on or off (users can change it in Settings › Modules):

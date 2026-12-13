@@ -10,14 +10,14 @@ The first focus is 2D pixel art. The Blender MCP is wired for the 3D work to com
 
 ## Requirements
 
-A recent Godot (observed on the installed 4.8; the version a new game targets is in `.agents/skills/godot-new/scripts/versions.env`), Node 22.18 or newer, [just](https://github.com/casey/just), [uv](https://docs.astral.sh/uv/) (`uvx`), git, `unzip`, `curl`. Optional: Blender with the MCP addon (3D). `just setup` tells what is missing. With Nix and direnv: `direnv allow` gives node and just.
+A recent Godot (observed on the installed 4.8; the version a new game targets is in `.agents/skills/afe-godot-new/scripts/versions.env`), Node 22.18 or newer, [just](https://github.com/casey/just), [uv](https://docs.astral.sh/uv/) (`uvx`), git, `unzip`, `curl`. Optional: Blender with the MCP addon (3D). `just setup` tells what is missing. With Nix and direnv: `direnv allow` gives node and just.
 
 ## Quick start
 
 ### Oh My Pi or Claude Code
 
 1. Open the harness in this folder. omp reads `.omp/mcp.json`; Claude Code reads `.mcp.json` (a link to the same file).
-2. Say "I want to create a new 2D game". The `godot-new` skill settles the idea with you (renderer included), asks where your games live (a full path, saved with `just games-dir set`), writes the design brief, scaffolds `<games folder>/<slug>/` and prints its `project.godot` path.
+2. Say "I want to create a new 2D game". The `afe-godot-new` skill settles the idea with you (renderer included), asks where your games live (a full path, saved with `just games-dir set`), writes the design brief, scaffolds `<games folder>/<slug>/` and prints its `project.godot` path.
 3. Import that path in Godot (Project Manager, Import, Import & Edit), press Configure in the Godot AI dock, then reload MCP. The skill then writes the first specs and stops for your acceptance.
 4. Work spec by spec. `just verify <game>` before you call anything done (`<game>` is the full path of the game's folder).
 
@@ -40,7 +40,7 @@ Every change starts with its spec. Read `docs/spec-driven.md` for the method and
 | Path              | Is                                                                                                                                                                                                      |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | your games folder | `just games-dir` shows it; the games, each its own git repository, live there and not in this repo                                                                                                      |
-| `.agents/skills/` | the skills: `godot-new`, `godot-spec`, `godot-testing`, `godot-verify`, `godot-art`, `godot-version`, `godot-commit`, `godot-commit-target` (which repository a commit is for), `godot-delegation-plan` |
+| `.agents/skills/` | the skills: `afe-godot-new`, `afe-godot-spec`, `afe-godot-testing`, `afe-godot-verify`, `afe-godot-art`, `afe-godot-version`, `afe-godot-commit`, `afe-godot-commit-target` (which repository a commit is for), `afe-godot-delegation-plan` |
 | `.omp/mcp.json`   | the MCP servers of this project (`.mcp.json` links to it for Claude Code)                                                                                                                               |
 | `justfile`        | the recipes: `just` lists them                                                                                                                                                                          |
 | `docs/`           | `spec-driven.md`, `mcp.md`                                                                                                                                                                              |
