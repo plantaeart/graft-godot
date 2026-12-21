@@ -154,3 +154,46 @@ test('T-GODOT-ASSETS-CMP-011 the chat info with up-to-date assets and with no ga
 	render(AssetsChip, { props: { afe: fakeAfe({ folders: { chat: tempRoot() } }).afe } });
 	expect(await screen.findByText('No game assets yet.')).toBeTruthy();
 });
+
+test('T-GODOT-ASSETS-CMP-012 with an AFE that can ask for a folder, Add games folder asks and then lists the new game', async () => {
+	const u = userEvent.setup();
+	const games = tempRoot();
+	makeGame(games, 'jump');
+	let asked = 0;
+	const folders: Record<string, string> = { g1: games };
+	const { afe } = fakeAfe({
+		folders,
+		request: async () => {
+			asked++;
+			const more = tempRoot();
+			makeGame(more, 'dash');
+			folders.g2 = more;
+		}
+	});
+	render(GamesPage, { props: { afe } });
+	await screen.findByRole('heading', { name: 'jump' });
+	await u.click(screen.getByRole('button', { name: 'Add games folder' }));
+	await waitFor(() => expect(asked).toBe(1));
+	await u.selectOptions(await screen.findByRole('combobox', { name: 'Game' }), 'g2:dash');
+	await screen.findByRole('heading', { name: 'dash' });
+});
+
+test('T-GODOT-ASSETS-CMP-013 with an AFE that cannot ask yet, the page says how to add a game and shows no button', async () => {
+	const games = tempRoot();
+	makeGame(games, 'jump');
+	render(GamesPage, { props: { afe: fakeAfe({ folders: { g1: games } }).afe } });
+	await screen.findByRole('heading', { name: 'jump' });
+	expect(screen.getByText(/To add a game: Grafts page.*Folders….*project\.godot/)).toBeTruthy();
+	expect(screen.queryByRole('button', { name: 'Add games folder' })).toBeNull();
+});
+
+test('T-GODOT-ASSETS-CMP-014 a granted folder that holds no game is named next to the games that were found', async () => {
+	const games = tempRoot();
+	makeGame(games, 'jump');
+	const docs = tempRoot();
+	write(docs, { 'notes/readme.txt': 'x' });
+	const { afe } = fakeAfe({ folders: { g1: games, g2: docs }, labels: { g1: 'Games', g2: 'Docs' } });
+	render(GamesPage, { props: { afe } });
+	await screen.findByRole('heading', { name: 'jump' });
+	expect(await screen.findByText('No Godot project in Docs. A game folder has a project.godot file at its root.')).toBeTruthy();
+});

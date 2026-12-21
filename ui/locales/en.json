@@ -50,7 +50,10 @@
 				"allFresh": "Every asset is up to date with its source spec.",
 				"staleTitle": "{count, plural, one {# asset needs regenerating: its source spec is newer.} other {# assets need regenerating: their source specs are newer.}}",
 				"none": "No game assets yet."
-			}
+			},
+			"addFolder": "Add games folder",
+			"addHint": "To add a game: Grafts page, ⋮ menu of this Graft, Folders…, then pick the folder of the game (the one with project.godot).",
+			"noProject": "No Godot project in {folders}. A game folder has a project.godot file at its root."
 		},
 		"error": {
 			"403": "AFE may not read this place: it is outside the granted folder.",

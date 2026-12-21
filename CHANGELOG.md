@@ -4,6 +4,10 @@ All notable changes to this Graft. Versions are git tags (`v1.2.3`), newest sect
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-21
+
+- The Games page has an Add games folder button (AFE versions that let a module ask for a folder; older ones show how to add one in the Graft's Folders… dialog), and names a granted folder that holds no `project.godot`.
+
 ## [0.2.0] - 2026-12-21
 
 - No MCP server any more: the Godot AI and Blender servers and their docs are removed. The agent works with the `godot` command line, scripts and GUT tests that send their own input events; you open Godot to play.
