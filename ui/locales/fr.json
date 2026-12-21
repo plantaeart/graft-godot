@@ -1,1 +1,63 @@
-{}
+{
+	"godot": {
+		"assets": {
+			"title": "Ressources du jeu",
+			"game": "Jeu",
+			"refresh": "Actualiser",
+			"loading": "Chargement des ressources…",
+			"count": "{count, plural, one {# ressource} other {# ressources}}",
+			"truncated": "Seules les premières ressources de chaque dossier sont affichées.",
+			"stale": "à régénérer",
+			"noAssets": "Pas encore de ressources dans {game}. Demandez à l’assistant de créer un sprite, un son ou un modèle.",
+			"noGames": "Aucun jeu Godot trouvé dans {folder}. Un jeu est un dossier qui contient un fichier project.godot.",
+			"noGrant": "Aucun dossier de jeux pour l’instant. Ouvrez la page Grafts, utilisez le menu ⋮ de ce Graft, choisissez Dossiers… et accordez le dossier qui contient vos jeux (la lecture seule suffit).",
+			"noChat": "Cette conversation n’a pas encore de dossier de jeu à afficher.",
+			"groups": {
+				"sprites": "Sprites",
+				"tiles": "Tuiles",
+				"sfx": "Effets sonores",
+				"music": "Musique",
+				"models": "Modèles"
+			},
+			"howMade": "Comment c’est fait",
+			"noSource": "Aucune spécification source n’a été conservée pour cette ressource.",
+			"actions": {
+				"label": "Actions pour {name}",
+				"menu": "Actions",
+				"regenerate": "Régénérer",
+				"reseed": "Régénérer avec une nouvelle graine",
+				"tweak": "Modifier…",
+				"use": "Utiliser dans une scène"
+			},
+			"prompt": {
+				"regenerate": "Régénère la ressource {name} du jeu {game} à partir de sa spécification source, avec la compétence afe-godot-art, puis réimporte-la.",
+				"reseed": "Régénère l’effet sonore {name} du jeu {game} avec une nouvelle graine, avec la compétence afe-godot-art, puis réimporte-le.",
+				"tweak": "Je veux modifier la ressource {name} du jeu {game}. Utilise la compétence afe-godot-art et demande-moi ce qu’il faut changer.",
+				"use": "Utilise la ressource {name} du jeu {game} dans une scène. La compétence afe-godot-art explique comment l’importer."
+			},
+			"note": {
+				"asset": "Ressource : {path}",
+				"folder": "Dossier : {folder}",
+				"spec": "Spécification source : {path}"
+			},
+			"thisGame": "ce jeu",
+			"asset": {
+				"invalid": "Ce bloc a besoin d’un chemin de fichier, comme assets/audio/sfx/coin.wav.",
+				"missing": "Le fichier {path} n’existe pas."
+			},
+			"chip": {
+				"summary": "{count, plural, one {# ressource} other {# ressources}} dans le jeu",
+				"allFresh": "Toutes les ressources sont à jour avec leur spécification source.",
+				"staleTitle": "{count, plural, one {# ressource à régénérer : sa spécification source est plus récente.} other {# ressources à régénérer : leurs spécifications sources sont plus récentes.}}",
+				"none": "Pas encore de ressources de jeu."
+			}
+		},
+		"error": {
+			"403": "AFE ne peut pas lire cet endroit : il est en dehors du dossier accordé.",
+			"404": "Ce fichier ou ce dossier n’existe plus.",
+			"413": "Ce fichier ou ce dossier est trop gros pour être lu ici.",
+			"503": "L’ordinateur qui contient ce dossier est hors ligne.",
+			"other": "Impossible de lire le dossier : {message}"
+		}
+	}
+}

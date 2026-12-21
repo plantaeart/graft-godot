@@ -4,6 +4,13 @@ All notable changes to this Graft. Versions are git tags (`v1.2.3`), newest sect
 
 ## [Unreleased]
 
+- No MCP server any more: the Godot AI and Blender servers and their docs are removed. The agent works with the `godot` command line, scripts and GUT tests that send their own input events; you open Godot to play.
+- `just art model` writes a 3D model (`.glb`) from a JSON spec of primitives, materials and animation clips, and `just art tileset` a tileset atlas and its `TileSet`, both deterministic and checked by the gate; `just setup` installs their pinned tools.
+- `just play <game> <script.json>` plays a scripted headless session (inputs, waits, state checks).
+- Game assets modules for AFE: a Games page, a Dev chat tool and chip, and an asset chat block (they read files only).
+- Repaired: the README, AGENTS, recipes and skills now match the scripts (the games-folder, gallery and selftest leftovers of the older layout are gone; `just test <game> <code>` runs one test; `.claude/skills` links work).
+- MIT licence, security policy, contributing guide and a CI workflow.
+
 ## [0.1.1] - 2026-12-20
 
 - Remove the compose file and the env example, AFE owns the deployment

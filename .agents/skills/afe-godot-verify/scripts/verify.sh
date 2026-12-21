@@ -42,16 +42,27 @@ step_scripts() {
 	"${limit[@]}" "$godot" --headless --path "$game" --script "$here/check_scripts.gd"
 }
 
-# Every sprite spec in assets/source/ still renders to the sheets in assets/sprites/ (sprite.py --check, from the
-# afe-godot-art skill installed next to this one; without it the step has nothing to check).
+# Every spec in assets/source/ still renders to what is committed (the scripts of the afe-godot-art skill installed
+# next to this one; without it the step has nothing to check): sprite sheets, tileset atlases, 3D models; then every
+# assets/models/*.glb imports with a mesh when godot is there.
 step_art() {
-	local spec failed=0 sprite=$here/../../afe-godot-art/scripts/sprite.py
-	if [ ! -f "$sprite" ]; then echo ', afe-godot-art not installed' >"$logs/art.note"; return 0; fi
+	local spec name failed=0 art=$here/../../afe-godot-art/scripts
+	if [ ! -f "$art/sprite.py" ]; then echo ', afe-godot-art not installed' >"$logs/art.note"; return 0; fi
 	for spec in "$game"/assets/source/*.json; do
-		{ [ -f "$spec" ] && grep -q '"animations"' "$spec"; } || continue
-		python3 "$sprite" "$spec" "$game/assets/sprites" --check || failed=1
+		[ -f "$spec" ] || continue
+		name=${spec##*/}
+		case "$name" in
+		*.model.json) node "$art/model.mjs" "$spec" "$game/assets/models/${name%.model.json}.glb" --check || failed=1 ;;
+		*.tileset.json) python3 "$art/tileset.py" "$spec" "$game" --check || failed=1 ;;
+		*) grep -q '"animations"' "$spec" && { python3 "$art/sprite.py" "$spec" "$game/assets/sprites" --check || failed=1; } ;;
+		esac
 	done
-	return $failed
+	[ "$failed" = 0 ] || return 1
+	if [ -n "$(find "$game/assets/models" -maxdepth 1 -name "*.glb" -print -quit 2>/dev/null)" ] && command -v "$godot" >/dev/null 2>&1; then
+		"${limit[@]}" "$godot" --headless --path "$game" --script "$art/check_models.gd" || return 1
+		grep -q -E 'SCRIPT ERROR|^ERROR: art:' "$logs/art.log" && return 1
+	fi
+	return 0
 }
 
 step_lint() {

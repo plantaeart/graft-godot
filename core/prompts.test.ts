@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import en from '../ui/locales/en.json' with { type: 'json' };
+import fr from '../ui/locales/fr.json' with { type: 'json' };
+import { makeAsset } from './assets.ts';
+import { actionMessage } from './prompts.ts';
+
+const t = (key: string, v: Record<string, unknown> = {}) => {
+	const found = key.split('.').reduce<any>((o, k) => o?.[k], en);
+	return typeof found === 'string' ? found.replace(/\{(\w+)\}/g, (_, n) => String(v[n])) : key;
+};
+const sfx = makeAsset('g', 'sfx', { path: 'g/assets/audio/sfx/coin.wav', name: 'coin.wav', size: 1, mtime: 9 }, new Map([['coin.sfx.json', 5]]));
+const tile = makeAsset('g', 'tiles', { path: 'g/assets/tiles/a.png', name: 'a.png', size: 1, mtime: 9 }, new Map());
+
+test('actions send a clean sentence naming the skill, and the paths in the note', () => {
+	const m = actionMessage(t, 'regenerate', sfx, 'g', 'Games');
+	assert.equal(m.text, 'Regenerate the coin.wav sound effect of the game g with a new seed, using the afe-godot-art skill, then import it again.');
+	assert.equal(m.note, 'Asset: g/assets/audio/sfx/coin.wav\nFolder: Games\nSource spec: g/assets/source/coin.sfx.json');
+	assert.match(actionMessage(t, 'regenerate', tile, 'g', 'Games').text, /from its source spec/);
+	for (const action of ['tweak', 'use'] as const) assert.match(actionMessage(t, action, tile, 'g', 'Games').text, /afe-godot-art/);
+	assert.equal(actionMessage(t, 'use', tile, 'g', 'Games').note, 'Asset: g/assets/tiles/a.png\nFolder: Games');
+});
+
+test('the English and French catalogues have the same keys and the same arguments', () => {
+	const flat = (o: object, p = ''): Record<string, string> =>
+		Object.entries(o).reduce((acc, [k, v]) => (typeof v === 'string' ? { ...acc, [p + k]: v } : { ...acc, ...flat(v, `${p}${k}.`) }), {});
+	const a = flat(en), b = flat(fr);
+	assert.deepEqual(Object.keys(b).sort(), Object.keys(a).sort());
+	const args = (s: string) => [...s.matchAll(/\{(\w+)/g)].map((m) => m[1]).filter((n) => !['one', 'other'].includes(n)).sort().join();
+	for (const k of Object.keys(a)) assert.equal(args(b[k]), args(a[k]), k);
+});

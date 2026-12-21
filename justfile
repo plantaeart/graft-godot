@@ -16,12 +16,7 @@ setup:
     for m in PIL numpy; do
         if python3 -c "import $m" 2>/dev/null; then echo "${ok}ok${off}      python $m"; else echo "${bad}MISSING${off} python $m (pip install pillow numpy)"; fi
     done
-    # pinned, and fetched only when missing, so a seed keeps its sound and setup works offline
-    for p in jsfxr@1.4.1:jsfxr:jsfxr @google/model-viewer@4.4.0:modelviewer:@google/model-viewer; do
-        pkg=${p%%:*}; rest=${p#*:}; dir=${rest%%:*}; name=${rest#*:}
-        [ -d ".cache/$dir/node_modules/$name" ] || npm install --silent --no-audit --no-fund --prefix ".cache/$dir" "$pkg" >/dev/null 2>&1
-        if [ -d ".cache/$dir/node_modules/$name" ]; then echo "${ok}ok${off}      $name (.cache/$dir)"; else echo "${bad}MISSING${off} $name (npm install --prefix .cache/$dir $pkg)"; fi
-    done
+    sh scripts/install-tools.sh || true
     if [ -n "${IN_NIX_SHELL:-}${DIRENV_DIR:-}" ]; then echo "nix shell: loaded"; else echo "nix shell: not loaded (optional: direnv allow)"; fi
     for s in .agents/skills/*; do
         n=$(basename "$s")
@@ -49,12 +44,7 @@ spec project *args:
     #!/usr/bin/env bash
     node '{{justfile_directory()}}/.agents/skills/afe-godot-spec/scripts/spec.ts' --root "$1" "${@:2}"
 
-# The folder of your games (a game is <folder>/<slug>, its own git repository): `just games-dir` shows it, `set [absolute path]` tests and saves it (asks, and asks again on a bad one, in a terminal), `clear` forgets it
-[positional-arguments]
-games-dir *args:
-    @sh '{{justfile_directory()}}/.agents/skills/afe-godot-new/scripts/games-dir.sh' "$@"
-
-# Scaffold a game at <games folder>/<slug> (or at the folder you name): GUT, the Godot AI plugin, specs/, a justfile, a git repository. `just game new [slug] [folder] [--renderer compat|forward|mobile]`: a terminal is asked what is missing (games folder, slug, renderer), and a slug that already exists is refused; prints the path to import in Godot
+# Scaffold a game in a new or empty folder (its name is the slug): project, main scene, specs/, AGENTS.md, a git repository, and GUT with `--gut <gut.zip>`. `just game new <folder> [--renderer compat|forward|mobile] [--gut <zip>]`; prints the path to import in Godot
 [no-cd]
 [positional-arguments]
 game new *args:
@@ -73,36 +63,29 @@ verify project *args:
 [positional-arguments]
 test project *args:
     #!/usr/bin/env bash
-    bash '{{justfile_directory()}}/.agents/skills/afe-godot-verify/scripts/verify.sh' "$1" --only unit,scene "${@:2}"
+    game=$1; shift
+    [ $# -gt 0 ] && [ "${1#-}" = "$1" ] && set -- --grep "$@"
+    bash '{{justfile_directory()}}/.agents/skills/afe-godot-verify/scripts/verify.sh' "$game" --only unit,scene "$@"
 
 # Bump the version of a game: major | minor | patch | fix (project.godot and CHANGELOG.md; you commit and tag)
 [no-cd]
 version project level:
     @bash '{{justfile_directory()}}/.agents/skills/afe-godot-version/scripts/bump.sh' '{{level}}' '{{project}}'
 
-# Art and sound of a game, written as code: `just art sprite|sfx|music|gallery <game> ...` (sprite sheets from a character grid spec, sfxr sound effects, chiptune loops, one HTML page of all assets; formats in the afe-godot-art skill)
+# Art and sound of a game, written as code: `just art sprite|tileset|model|sfx|music <game> ...` (sprite sheets and tilesets from character grid specs, 3D models from primitives, sfxr sound effects, chiptune loops; formats in the afe-godot-art skill)
 [no-cd]
 [positional-arguments]
 art *args:
     #!/usr/bin/env bash
     bash '{{justfile_directory()}}/.agents/skills/afe-godot-art/scripts/art.sh' "$@"
 
-# The MCP servers: what each is for, the entries of this project, how each harness gets them; --test checks that they answer
+# Play a scripted session of a game headless: input steps and checks of node state (format in the afe-godot-testing skill)
+[no-cd]
 [positional-arguments]
-mcp *args:
-    @bash '{{justfile_directory()}}/.agents/skills/afe-godot-art/scripts/mcp.sh' "$@"
+play project script *args:
+    #!/usr/bin/env bash
+    bash '{{justfile_directory()}}/.agents/skills/afe-godot-testing/scripts/play.sh' "$@"
 
-# This Graft's own tests: the spec tool and the probe, the scripts, then a throwaway game through the real gate (needs Godot)
+# This Graft's own tests: the scripts of the skills, then a throwaway game through the real gate (needs godot, node, python3, uvx)
 selftest:
-    @node --test '{{justfile_directory()}}/.agents/skills/afe-godot-spec/scripts/spec.test.ts' '{{justfile_directory()}}/.agents/skills/afe-godot-art/scripts/mcp-test.test.ts'
-    @cd '{{justfile_directory()}}/.agents/skills/afe-godot-art/scripts' && python3 -m unittest assets_test
-    @cd '{{justfile_directory()}}' && find .agents/skills -name '*.gd' -not -path '.agents/skills/afe-modules/*' | xargs uvx --from gdtoolkit gdlint
-    @cd '{{justfile_directory()}}' && find .agents/skills -name '*.gd' -not -path '.agents/skills/afe-modules/*' | xargs uvx --from gdtoolkit gdformat --check
-    @bash '{{justfile_directory()}}/.agents/skills/afe-godot-new/scripts/games-dir_test.sh'
-    @sh '{{justfile_directory()}}/.agents/skills/afe-godot-new/scripts/new_test.sh'
-    @bash '{{justfile_directory()}}/.agents/skills/afe-godot-version/scripts/bump_test.sh'
-    @bash '{{justfile_directory()}}/.agents/skills/afe-godot-commit/scripts/ship_test.sh'
-    @bash '{{justfile_directory()}}/.agents/skills/afe-godot-commit-target/scripts/target_test.sh'
-    @bash '{{justfile_directory()}}/.agents/skills/afe-godot-delegation-plan/scripts/check-plan-specs_test.sh'
-    @bash '{{justfile_directory()}}/.agents/skills/afe-godot-art/scripts/sheet2frames_test.sh'
-    @bash '{{justfile_directory()}}/.agents/skills/afe-godot-verify/scripts/selftest.sh'
+    @bash '{{justfile_directory()}}/scripts/selftest.sh'

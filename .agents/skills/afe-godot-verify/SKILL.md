@@ -2,7 +2,7 @@
 name: afe-godot-verify
 description: Use when about to declare any change to a Godot game done, and after every fix loop. Runs the deterministic gate (import, scripts, art, lint, unit, scene, e2e - no LLM, no MCP) with one script and reports PASS or FAIL per step with the first failure.
 license: MIT
-compatibility: Needs bash, godot on the PATH (or GODOT=/path/to/godot), uvx (gdtoolkit for lint, fetched on first run) and GUT in the game's addons/gut. The art step uses python3 with Pillow when afe-godot-art is installed next to this skill.
+compatibility: Needs bash, godot on the PATH (or GODOT=/path/to/godot), uvx (gdtoolkit for lint, fetched on first run) and GUT in the game's addons/gut. The art step uses python3 with Pillow (and node with `just setup` for 3D models) when afe-godot-art is installed next to this skill.
 ---
 
 # Verify
@@ -17,7 +17,7 @@ bash <this skill>/scripts/verify.sh [game-folder] [--no-e2e] [--only step,step] 
 | --------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | `import`  | `godot --headless --import`: imports every asset, rebuilds `.godot/` (the build)             | Godot prints a script or engine error                   |
 | `scripts` | `check_scripts.gd` loads and reloads every script outside `addons/`                          | a script has a parse or type error                      |
-| `art`     | `sprite.py --check` (skill `afe-godot-art`) on every sprite spec in `assets/source/`          | a spec changed without its sheet, or a sheet is missing |
+| `art`     | `--check` (skill `afe-godot-art`) on every sprite, tileset and 3D model spec in `assets/source/`, then every `.glb` imports with a mesh | a spec changed without its output, an output is missing, or a model has no mesh |
 | `lint`    | `gdlint` and `gdformat --check` (gdtoolkit, through `uvx`) on every script outside `addons/` | a rule is broken, or a file is not formatted            |
 | `unit`    | GUT on `test/unit`                                                                           | a test fails, or the folder runs nothing                |
 | `scene`   | GUT on `test/scene`                                                                          | same                                                    |

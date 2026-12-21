@@ -1,1 +1,63 @@
-{}
+{
+	"godot": {
+		"assets": {
+			"title": "Game assets",
+			"game": "Game",
+			"refresh": "Refresh",
+			"loading": "Loading the assets…",
+			"count": "{count, plural, one {# asset} other {# assets}}",
+			"truncated": "Only the first assets of each folder are shown.",
+			"stale": "needs regenerating",
+			"noAssets": "No assets in {game} yet. Ask the assistant to make a sprite, a sound or a model.",
+			"noGames": "No Godot game found in {folder}. A game is a folder with a project.godot file.",
+			"noGrant": "No games folder yet. Open the Grafts page, use the ⋮ menu of this Graft, choose Folders… and grant the folder that holds your games (read only is enough).",
+			"noChat": "This chat has no game folder to show yet.",
+			"groups": {
+				"sprites": "Sprites",
+				"tiles": "Tiles",
+				"sfx": "Sound effects",
+				"music": "Music",
+				"models": "Models"
+			},
+			"howMade": "How it was made",
+			"noSource": "No source spec was kept for this asset.",
+			"actions": {
+				"label": "Actions for {name}",
+				"menu": "Actions",
+				"regenerate": "Regenerate",
+				"reseed": "Regenerate with a new seed",
+				"tweak": "Tweak it…",
+				"use": "Use it in a scene"
+			},
+			"prompt": {
+				"regenerate": "Regenerate the {name} asset of the game {game} from its source spec, using the afe-godot-art skill, then import it again.",
+				"reseed": "Regenerate the {name} sound effect of the game {game} with a new seed, using the afe-godot-art skill, then import it again.",
+				"tweak": "I want to change the {name} asset of the game {game}. Use the afe-godot-art skill and ask me what to change.",
+				"use": "Use the {name} asset of the game {game} in a scene. The afe-godot-art skill tells how to import it."
+			},
+			"note": {
+				"asset": "Asset: {path}",
+				"folder": "Folder: {folder}",
+				"spec": "Source spec: {path}"
+			},
+			"thisGame": "this game",
+			"asset": {
+				"invalid": "This block needs a file path, such as assets/audio/sfx/coin.wav.",
+				"missing": "The file {path} is not there."
+			},
+			"chip": {
+				"summary": "{count, plural, one {# asset} other {# assets}} in the game",
+				"allFresh": "Every asset is up to date with its source spec.",
+				"staleTitle": "{count, plural, one {# asset needs regenerating: its source spec is newer.} other {# assets need regenerating: their source specs are newer.}}",
+				"none": "No game assets yet."
+			}
+		},
+		"error": {
+			"403": "AFE may not read this place: it is outside the granted folder.",
+			"404": "This file or folder is not there any more.",
+			"413": "This file or folder is too big for AFE to read here.",
+			"503": "The computer that holds this folder is offline.",
+			"other": "Could not read the folder: {message}"
+		}
+	}
+}

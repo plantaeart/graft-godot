@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Makes the art and the sound of a Godot game from code, into the game's assets/ folder.
-# Usage: art.sh <sprite|sfx|music> <game> ...
+# Usage: art.sh <sprite|sfx|music|model|tileset> <game> ...
 #   sprite <game> <spec.json> [--preview file.png --scale N]   one sheet per animation in assets/sprites/
 #   sfx    <game> <preset> <name.wav|name.ogg> [--seed N]      assets/audio/sfx/<name>
 #   music  <game> <score.json> <name.wav|name.ogg>             assets/audio/music/<name>
+#   model   <game> <spec.json> [--check]                       assets/models/<name>.glb (3D model from primitives)
+#   tileset <game> <spec.json> [--check]                       assets/tiles/<name>.png atlas + <name>.tres TileSet
 # Each run keeps its source in assets/source/ (the spec, the score, the preset and seed).
 # The formats are in the header of sprite.py, sfx.mjs and music.py, and in the afe-godot-art skill.
 set -euo pipefail
@@ -42,8 +44,24 @@ music)
 	python3 "$here/music.py" "$1" "$game/assets/audio/music/$2"
 	keep "$1" "${2%.*}.music.json"
 	;;
+model)
+	[ $# -ge 1 ] || { echo "usage: art.sh model <game> <spec.json> [--check]" >&2; exit 1; }
+	spec=$1 name=$(basename "$1" .json)
+	name=${name%.model}
+	if [ "${2:-}" = --check ]; then exec node "$here/model.mjs" "$spec" "$game/assets/models/$name.glb" --check; fi
+	node "$here/model.mjs" "$spec" "$game/assets/models/$name.glb"
+	keep "$spec" "$name.model.json"
+	;;
+tileset)
+	[ $# -ge 1 ] || { echo "usage: art.sh tileset <game> <spec.json> [--check]" >&2; exit 1; }
+	spec=$1 name=$(basename "$1" .json)
+	name=${name%.tileset}
+	if [ "${2:-}" = --check ]; then exec python3 "$here/tileset.py" "$spec" "$game" --check; fi
+	python3 "$here/tileset.py" "$spec" "$game"
+	keep "$spec" "$name.tileset.json"
+	;;
 *)
-	echo "usage: art.sh <sprite|sfx|music> <game> ..." >&2
+	echo "usage: art.sh <sprite|sfx|music|model|tileset> <game> ..." >&2
 	exit 1
 	;;
 esac
