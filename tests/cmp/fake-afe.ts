@@ -13,7 +13,7 @@ export function text(key: string, values: Record<string, unknown> = {}): string 
 		.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? ''));
 }
 
-export function fakeAfe(options: { folders?: Record<string, string>; labels?: Record<string, string>; chatId?: string; fail?: { status?: number } } = {}) {
+export function fakeAfe(options: { folders?: Record<string, string>; labels?: Record<string, string>; chatId?: string; fail?: { status?: number }; request?: () => Promise<void> } = {}) {
 	const sent: { text: string; note?: string }[] = [];
 	const fail = options.fail ?? {};
 	const afe = {
@@ -24,7 +24,7 @@ export function fakeAfe(options: { folders?: Record<string, string>; labels?: Re
 		toast: () => {},
 		t: text,
 		locale: () => 'en',
-		files: filesOver(options.folders ?? {}, options.labels, fail)
+		files: { ...filesOver(options.folders ?? {}, options.labels, fail), ...(options.request ? { request: options.request } : {}) }
 	};
 	return { afe: afe as never, sent, fail };
 }

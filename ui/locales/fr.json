@@ -50,7 +50,10 @@
 				"allFresh": "Toutes les ressources sont à jour avec leur spécification source.",
 				"staleTitle": "{count, plural, one {# ressource à régénérer : sa spécification source est plus récente.} other {# ressources à régénérer : leurs spécifications sources sont plus récentes.}}",
 				"none": "Pas encore de ressources de jeu."
-			}
+			},
+			"addFolder": "Ajouter un dossier de jeu",
+			"addHint": "Pour ajouter un jeu : page Grafts, menu ⋮ de ce Graft, Dossiers…, puis choisissez le dossier du jeu (celui qui contient project.godot).",
+			"noProject": "Aucun projet Godot dans {folders}. Un dossier de jeu a un fichier project.godot à sa racine."
 		},
 		"error": {
 			"403": "AFE ne peut pas lire cet endroit : il est en dehors du dossier accordé.",
