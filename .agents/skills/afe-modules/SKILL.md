@@ -33,6 +33,8 @@ Built-in modules (ids `outputs`, `skills`, `prompts`, `agents`, `quick-tools` = 
 
 Every key is optional; unknown keys are errors. Paths are relative to the Graft and must stay inside it (`include:` `path`s excepted).
 
+There is no `version:` key: a git Graft's version is its release tag. Keep `CHANGELOG.md` current (`## [Unreleased]` while you work), then `afe graft publish patch|minor|major` tags the next version once `afe check` passes; the author pushes the tag.
+
 A Graft can be installed into a running AFE (from git or a folder). The default Graft brings everything below; an **add-on** (any other installed Graft) brings only `modules:` and `description:` and its other keys (`title`, `logo`, `icon`, `auth`, `afe`, `include`, `builtins`) are ignored with a warning. Its components may use npm packages: commit `package.json` and `bun.lock` (installed with scripts off); the build reads nothing outside this folder, and a link leaving it is refused. Users review the source before installing, because this code runs in their browser session.
 
 ```yaml
@@ -40,7 +42,6 @@ afe: x.y.z # the AFE version this Graft runs (written by `afe graft create`)
 id: my-graft # lowercase-kebab, not `afe`; the source of this Graft's module ids (default: the folder name)
 title: My App # app name shown in the sidebar and the tab
 description: One line about this Graft # optional, shown when it is installed and listed
-version: 1.2.0 # shown in Settings (default: `git describe` of the Graft)
 logo: assets/logo.svg # sidebar image (svg, png, webp, jpg); also the tab icon unless `icon` is set
 icon: assets/favicon.ico # browser tab icon, shown once signed in (.ico or any image; default: `logo`, then the AFE icon); only the default Graft's, an add-on's is ignored
 auth: none # none | accounts | oidc | ./auth/x.ts (a plugin of the Graft); AFE_AUTH wins over it; see AFE's docs/auth.md
@@ -53,14 +54,14 @@ cards: # Quick tools, first in the home screen's Quick tools area; a click sends
 include: # optional: other Grafts this Graft makes available to its users; a chat loads them on demand; people also add their own on the Grafts page
   - id: my-graft # lowercase-kebab, unique
     label: My Graft # optional, its name on the Grafts page (text or { en, fr }); default: the folder or repository name
-    path: ../my-graft # a folder, relative to the Graft; or `git: <url>` with optional `ref` and `update: pinned|auto`. With Kubernetes workers a folder also needs `pvc: <claim name>`
+    path: ../my-graft # a folder, relative to the Graft; or `git: <url>` with an optional `ref` (a release tag such as `v1.2.0`; default the newest). With Kubernetes workers a folder also needs `pvc: <claim name>`
 builtins: # partial map: built-in id (bare, no `afe/`) -> on/off
   agents: false
   quick-tools: true
 modules: # this Graft's modules, in display order
   - id: render # lowercase-kebab, unique; its full id is <graft-id>/render
     label: Render # shown to the user: plain words
-    icon: image # a Lucide icon name (https://lucide.dev/icons); unknown or missing: generic puzzle icon, `afe check` warns
+    icon: image # a name of AFE's icon set (docs/modules.md lists them); unknown or missing: generic puzzle icon, `afe check` warns
     description: Turn an animation into a video # optional, shown in Settings › Modules
     sidebar: render-page # component for the sidebar page
     quick-tools: render-form # component for the Quick tools part
@@ -68,7 +69,8 @@ modules: # this Graft's modules, in display order
     toolbar: render-stats # component for a tool of the Toolbox
     chat-info: render-status # component for a chip above the message box
     mascot: render-pet # component for a mascot over the whole screen (see Mascots)
-    preview: render-pet-face # optional, with mascot only: the character drawn idle in the Settings menu
+    static: render-pet-still # with mascot, required: the still body at rest (prop `size`)
+    head: render-pet-head # with mascot, required: the head alone (props `size`, `blink`)
     props: { scenes: [Intro, Outro] } # optional, given to the sidebar, quick-tools, toolbar, chat-info and mascot components
     enabled: true # optional default (true); the user can still change it
 ```
@@ -83,7 +85,7 @@ Each component receives two props:
 
 - `props`: data from `afe.yaml` (`modules[].props`) or from your chat reply. Treat it as untrusted: check types before use.
 - `afe`: an `AfeContext`
-  - `afe.send(text)`: send a message to you, as if the user typed it (this is how a form "submits").
+  - `afe.send(text, { note })`: send a message to you, as if the user typed it (this is how a form "submits"). `note` (optional text, at most 2000 characters) is read by you and never shown to the user: put an id or a detail there and keep `text` a clean sentence; a longer or non-text note throws and sends nothing.
   - `afe.fileUrl(path)`: URL to show or download a file in a chat folder.
   - `afe.outputs(chatId?)`: media files created in all chats' folders, or only in the chat `chatId` (`{ path, name, kind, size, mtime }`, newest first; `kind` is video, image, audio, text or other). `name` is the path below the chat's folder.
   - `afe.chatId()`: the open chat's id (undefined on the home screen); a `toolbar` or `chat-info` component's does not change, it is created per chat.
@@ -91,6 +93,8 @@ Each component receives two props:
   - `afe.t(key, values?)`: a text of `ui/locales/<locale>.json` in the user's language (see [Translations](#translations)); `afe.locale()`: that language (`en`, `fr`).
   - `afe.mascot()`: `{ mode, character, reaction }`, the user's mascot mode and character and the assistant's latest turn event (reactive). `MascotStage` reads it for you.
   - `afe.draft(targets, focus?)`: opens the Draft agent popup on your module's kinds of items (see `DraftAgentButton`).
+  - `afe.data`: this module's own data, kept by AFE per user and per Graft (see [Data and folders](#data-and-folders)): `list(collection, { limit?, cursor? })` (key order, a page with a `cursor`), `get(collection, key)` (`{ key, value, updatedAt }` or null), `put(collection, key, value)`, `delete(collection, key)`.
+  - `afe.files`: the folders this Graft reaches: `roots()` (`{ id, label, mode }`; `own` first, then `chat` and the user's grants), `list(root, path)`, `read(root, path)`, `write(root, path, text)`, `remove(root, path)` (one file, never a folder); `root` is a root's `id`, `path` is relative to it. See [Data and folders](#data-and-folders).
 
 Import building blocks from `$afe` only, so the component matches the rest of the UI and keeps working when AFE updates (`$afe` exports nothing else). From Svelte, `svelte` and `svelte/transition`, `svelte/animate`, `svelte/easing`, `svelte/motion`, `svelte/store`, `svelte/reactivity`, `svelte/events` work; any other `svelte/*` import fails `afe check` (the page shares one Svelte with your component). Write runes syntax only (`$props`, `$state`, `$derived`): legacy syntax (`export let`, `$:`) fails `afe check`, also inside an installed Svelte package:
 
@@ -98,7 +102,7 @@ Import building blocks from `$afe` only, so the component matches the rest of th
 | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `BaseButton`                                                    | `variant` primary/secondary/ghost/danger, `size` sm/md, `icon`, `loading`, `label` (icon-only; its tooltip unless `tooltip={false}`)                                                                                                                                                                                                                                                                                                  |
 | `BaseInput`                                                     | text/number field: `label`, `bind:value`, `type`                                                                                                                                                                                                                                                                                                                                                                                      |
-| `BaseTextarea`                                                  | multi-line text: `bind:value`, `placeholder`                                                                                                                                                                                                                                                                                                                                                                                          |
+| `BaseTextarea`                                                  | multi-line text: `bind:value`, `placeholder`, `bordered` (the field look of `BaseInput`; without it the box is bare, as in the chat)                                                                                                                                                                                                                                                                                                  |
 | `BaseSelect`                                                    | dropdown: `label`, `options` [{ value, label }], `bind:value`                                                                                                                                                                                                                                                                                                                                                                         |
 | `BaseSwitch`                                                    | on/off: `label`, `bind:checked`                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `BaseCheckbox`                                                  | `label`, `bind:checked`                                                                                                                                                                                                                                                                                                                                                                                                               |
@@ -107,19 +111,23 @@ Import building blocks from `$afe` only, so the component matches the rest of th
 | `BaseDialog`                                                    | modal window: `bind:open`, `title`, `onclose`, `actions` snippet (footer buttons), `size` md/lg                                                                                                                                                                                                                                                                                                                                       |
 | `BasePopover`                                                   | floating panel opened by a button with `popovertarget={id}`: `id`, `label`, `anchor`, `placement`, `align`                                                                                                                                                                                                                                                                                                                            |
 | `BaseMenu`                                                      | single-choice menu in a popover: `id`, `label`, `items` (`MenuItem[]`), `value`, `onselect(value)`; `onsetdefault(value)` + `defaultValue` add a pin per row (pick + make default in one click)                                                                                                                                                                                                                                       |
+| `BaseActionMenuButton`                                          | the ⋮ button with its actions menu: `label`, `menuLabel`, `items` (`ActionItem[]`: `value`, `name`, optional `icon`, `danger`, `disabled`), `onselect(value)`, `size`, `variant`                                                                                                                                                                                                                                                      |
 | `BaseNavItem`                                                   | sidebar-style row button: `icon`, `active`, `onclick`                                                                                                                                                                                                                                                                                                                                                                                 |
 | `BaseSplitter`                                                  | drag handle to resize: `bind:value`, `min`, `max`, `step`, `reset`, `label`                                                                                                                                                                                                                                                                                                                                                           |
 | `BaseStepper`                                                   | numbered step indicator (a `<nav>`, numbers only): `steps` (names: tooltip and accessible name), `current`, `reached` (furthest enabled step), `label`, `onselect(index)`                                                                                                                                                                                                                                                             |
 | `BaseBadge`                                                     | small tag: `tone` neutral/success/warning/danger/accent                                                                                                                                                                                                                                                                                                                                                                               |
 | `BaseMeter`                                                     | progress bar 0–100: `value`, `label`, `tone` accent/danger                                                                                                                                                                                                                                                                                                                                                                            |
 | `BaseGauge`                                                     | round 0–100 gauge button: `value`, `label`, `tone`, `icon`, `onclick`                                                                                                                                                                                                                                                                                                                                                                 |
-| `BaseIcon`                                                      | `name`: any Lucide icon name (https://lucide.dev/icons), e.g. `puzzle`, `message-circle`                                                                                                                                                                                                                                                                                                                                              |
+| `BaseIcon`                                                      | `name`: a name of AFE's icon set, e.g. `puzzle`, `message-circle`                                                                                                                                                                                                                                                                                                                                                                     |
 | `BaseLogo`                                                      | image with a fallback: `src`, `alt`, `size`                                                                                                                                                                                                                                                                                                                                                                                           |
 | `BaseSpinner`                                                   | loading indicator                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `BaseAlert`                                                     | message box: `tone` info/success/warning/danger, `title`, `ondismiss`                                                                                                                                                                                                                                                                                                                                                                 |
 | `BaseTabs`                                                      | row of tabs: `tabs` [{ id, label, disabled }], `bind:value`, `label`, `onchange(id)`                                                                                                                                                                                                                                                                                                                                                  |
 | `BaseRadioGroup`                                                | single choice as cards: `label`, `options` [{ value, label, description, disabled }], `bind:value`, `onchange`                                                                                                                                                                                                                                                                                                                        |
 | `BaseAccordion`                                                 | section that opens and closes: `summary` snippet, `bind:open`                                                                                                                                                                                                                                                                                                                                                                         |
+| `ModalRows`, `ModalRow`                                         | foldable rows one under the other: `<ModalRows>` holds `<ModalRow title folded fill>`; a click on a row's title folds it to a bar, and the last open row cannot be folded                                                                                                                                                                                                                                                             |
+| `ModalColumns`, `ModalColumn`                                   | titled columns side by side that fold to a rail and stack under 48rem: `<ModalColumns>` holds `<ModalColumn title grow>`; it fills the height its parent gives it, so a page puts it in a box with a height (`height: min(70vh, 40rem)`)                                                                                                                                                                                              |
+| `BaseMultiSelect`                                               | dropdown of checkable options: `options` [{ value, label }], `bind:value` (the checked values), `label`, `placeholder`, `onchange(values)`; types `MultiOption`                                                                                                                                                                                                                                                                       |
 | `BaseTooltip`                                                   | hint shown on hover or focus around its child: `text`, `placement` top/bottom                                                                                                                                                                                                                                                                                                                                                         |
 | `BaseSlider`                                                    | number slider: `label`, `bind:value`, `min`, `max`, `step`, `showValue`                                                                                                                                                                                                                                                                                                                                                               |
 | `BaseAvatar`                                                    | round picture or initials: `name`, `src`, `size` sm/md/lg, `status` online/busy/offline                                                                                                                                                                                                                                                                                                                                               |
@@ -140,12 +148,44 @@ Rules:
 - Svelte 5 runes (`$props`, `$state`, `$derived`), `<script lang="ts">`.
 - Style with the AFE CSS variables (`var(--afe-accent)`, `--afe-fg`, `--afe-muted`, `--afe-surface`, `--afe-border`, `--afe-radius`), never hard-coded colors, so light and dark themes work.
 - Every control needs a visible label or an accessible name.
-- No network calls, no secrets: talk to the assistant through `afe.send`, read results through `afe.outputs()` / `afe.fileUrl()`.
+- No network calls, no secrets: talk to the assistant through `afe.send`, read results through `afe.outputs()` / `afe.fileUrl()`, keep what the user types with `afe.data`.
 - A component that throws shows an error chip instead of breaking the page; a component that does not compile makes AFE start without custom components and shows the compiler error on the home screen.
+
+## Data and folders
+
+A module keeps what the user typed in `afe.data` and reads or writes files only in folders the user granted to it. Both belong to the user who is signed in and to your Graft alone.
+
+```svelte
+<script lang="ts">
+	import { BaseButton, BaseInput, type AfeContext, type GraftDataRow } from '$afe';
+	let { afe }: { afe: AfeContext } = $props();
+	let notes = $state<GraftDataRow[]>([]);
+	let text = $state('');
+	const load = async () => (notes = (await afe.data.list('notes')).rows);
+	$effect(() => void load());
+	// A collection and a key are [a-z0-9._-]+, at most 64 characters: a time in base 36 is a fine key.
+	async function add() {
+		await afe.data.put('notes', Date.now().toString(36), { text });
+		text = '';
+		await load();
+	}
+	// Your private folder, `own`: AFE keeps it for you and the user sees it from the Graft's page (⋮, Files…). You never name a path.
+	async function keep() {
+		await afe.files.write('own', 'notes.md', text);
+	}
+</script>
+
+<BaseInput label={afe.t('notes.new')} bind:value={text} />
+<BaseButton onclick={add}>{afe.t('notes.add')}</BaseButton>
+```
+
+- **`afe.data`**: a value is any JSON up to 256 KiB; a collection holds at most 1000 rows and your Graft 5000 per user. A write past a limit rejects with a message naming it and nothing is cut; show it with `afe.toast`. No other Graft and no other user (an admin included) can read these rows, and AFE decides which Graft a call belongs to from your module, never from anything you send. The assistant reads and writes the same rows with its `graft_data_list` / `graft_data_get` / `graft_data_put` / `graft_data_delete` tools while your Graft is loaded in the chat, so a module and the assistant show the same notes. Removing the Graft deletes its rows; updating it keeps them.
+- **`afe.files`**: you never name a path, only a root by its id, and a path that leaves the root (`..`, an absolute path, a link that points out) rejects with 403, as do `write` and `remove` on a `read` root. `.git` and `node_modules` are never listed or read; a file over 1 MiB or a folder of more than 1000 entries rejects with 413. Three kinds of root: **`own`** is always there, a private folder AFE keeps on the server for your Graft and this user (read and write; an admin may cap its size, a write past it rejects with 413 naming the cap); the user sees it from the Graft's ⋮ menu, **Files…**, and may only do what your `afe.yaml` says in `files.own.user` (`download`, `upload`, `delete`; default `download`). **`chat`** is the project folder of the Dev chat your module is shown in, read-only, and only with `files: { chat: read }` in `afe.yaml` and your Graft loaded in that chat. The user's own folders come only if you declare them in `files.ask` (`{ label, mode }`); the user grants one from ⋮, **Folders…**, with the name and access you proposed. The assistant has its own file tools and never uses these roots.
+- **`files:` and `chats:` in `afe.yaml`**: `files` has three optional keys: `own: { user: [download, upload, delete] }`, `chat: read`, `ask: [{ label, mode: read | read-write }]`. A module may add `chats: [chat, dev, scheduled]` to show only in chats of those types (a spec graph of a repo is `chats: [dev]`); without it a module shows everywhere. `afe check` refuses an unknown key or value.
 
 ## Mascots
 
-A mascot is a module with a `mascot` component. AFE runs the creature's behavior (a state machine: idle, moving, emoting, grabbed, falling; where it stands: fixed spots in the layout; when it acts: a timer, a click, a drag, the assistant starting, finishing or failing); you bring the **character** (its drawing) and, if you want, new **emotes**. The user picks one mascot in Settings › Theme › Mascot (one creature on screen), and its mode (free, bottom, disabled); the module also has a switch in Settings › Modules (off removes it from Theme and from the screen). Add `preview: <character component>` to the module so the menu shows your mascot idle (else its icon), and a `description` for the hint under its name.
+A mascot is a module with a `mascot` component. AFE runs the creature's behavior (a state machine: idle, moving, emoting, grabbed, falling; where it stands: fixed spots in the layout; when it acts: a timer, a click, a drag, the assistant starting, finishing or failing); you bring the **character** (its drawing) and, if you want, new **emotes**. The user picks one mascot in Settings › Theme › Mascot (one creature on screen), and its mode (free, bottom, disabled); the module also has a switch in Settings › Modules (off removes it from Theme and from the screen). Add `static: <component>` (the still body) and `head: <component>` (the head), both required, and a `description` for the hint under its name.
 
 ```svelte
 <!-- ui/components/pet.svelte -->
@@ -241,8 +281,10 @@ modules:
 	<BaseButton
 		variant="primary"
 		disabled={!scene}
-		onclick={() => afe.send(`Render ${scene} as a ${format} video.`)}>Render</BaseButton
+		onclick={() => afe.send(`Render ${scene} as a ${format} video.`)}
 	>
+		Render
+	</BaseButton>
 </BaseCard>
 ```
 
@@ -279,3 +321,7 @@ modules:
 ```
 
 In a reply: ` ```afe:render ` then `{"scenes": ["Intro"]}`, after checking with the script that `render` is enabled.
+
+## MCP servers
+
+A Graft that needs a service's MCP server lists it in a standard `.mcp.json` at its root (`mcpServers`: stdio `command` / `args` / `env`, or web `type` + `url` + `headers`), and says what AFE needs in the `mcp:` block of `afe.yaml`, keyed by the server's name there: `label`, `description` and `keys` (slots: `id`, `label`, `send: env | bearer | header`, `name`, `hint` saying where to get the key). AFE lists them in the MCP module under the Graft's name with a status light; once the user has set one up (key, sign-in) it is ready and comes with the Graft in a chat. List `requires: [<server>]` at the top level of `afe.yaml` for a server the Graft cannot do without: the Graft cannot be loaded until it is ready. `afe check` fails on a key or a `requires:` name that is no server, or a slot the server cannot carry. Full reference: AFE's `docs/modules.md`, "MCP servers a Graft brings".
