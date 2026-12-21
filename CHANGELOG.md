@@ -4,6 +4,8 @@ All notable changes to this Graft. Versions are git tags (`v1.2.3`), newest sect
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-21
+
 - No MCP server any more: the Godot AI and Blender servers and their docs are removed. The agent works with the `godot` command line, scripts and GUT tests that send their own input events; you open Godot to play.
 - `just art model` writes a 3D model (`.glb`) from a JSON spec of primitives, materials and animation clips, and `just art tileset` a tileset atlas and its `TileSet`, both deterministic and checked by the gate; `just setup` installs their pinned tools.
 - `just play <game> <script.json>` plays a scripted headless session (inputs, waits, state checks).
