@@ -4,6 +4,8 @@ All notable changes to this Graft. Versions are git tags (`v1.2.3`), newest sect
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-22
+
 - The Game assets page shows the whole path of the selected game under the list of games, and each game of the list shows its own when you point at it. Two games of the same name say the folder they are in. Needs an AFE version that gives the paths; with an older one nothing changes.
 
 ## [0.8.0] - 2026-12-22
