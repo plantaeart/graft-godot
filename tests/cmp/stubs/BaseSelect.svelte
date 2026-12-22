@@ -1,5 +1,5 @@
 <script lang="ts">
-	type Option = { value: string; label: string };
+	type Option = { value: string; label: string; description?: string };
 	let {
 		options,
 		value = $bindable(''),
@@ -12,7 +12,7 @@
 	{label}
 	<select bind:value onchange={() => onchange?.(value)}>
 		{#each options as option (option.value)}
-			<option value={option.value}>{option.label}</option>
+			<option value={option.value} title={option.description}>{option.label}</option>
 		{/each}
 	</select>
 </label>

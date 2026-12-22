@@ -325,6 +325,46 @@ test('T-GODOT-ASSETS-CMP-023 games of one name are told apart in the dropdown, t
 	expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['demo (dev/a)', 'demo (dev/b)', 'dash', 'demo (Games) 1', 'demo (Games) 2']);
 });
 
+test('T-GODOT-ASSETS-CMP-024 the whole path of the selected game shows under the dropdown and on each option, with the separator of its root; without a path from AFE neither does', async () => {
+	const u = userEvent.setup();
+	const games = tempRoot();
+	for (const path of ['2d/jump', 'dash']) makeGame(games, path);
+	const folders = { g1: games, g2: games, g3: `${games}/dash` };
+	const names = { g1: 'dev', g2: 'work', g3: 'solo' };
+	const { afe } = fakeAfe({ folders, names, paths: { g1: '/home/me/dev', g2: 'C:\\Users\\me\\work', g3: 'D:\\solo' } });
+	render(GamesPage, { props: { afe } });
+	expect(await screen.findByText('/home/me/dev/2d/jump')).toBeTruthy();
+	expect(screen.getAllByRole('option').map((o) => o.title)).toEqual([
+		'/home/me/dev/2d/jump',
+		'/home/me/dev/dash',
+		'C:\\Users\\me\\work\\2d\\jump',
+		'C:\\Users\\me\\work\\dash',
+		'D:\\solo'
+	]);
+	await u.selectOptions(screen.getByRole('combobox', { name: 'Game' }), 'g2:2d/jump');
+	expect(await screen.findByText('C:\\Users\\me\\work\\2d\\jump')).toBeTruthy();
+	expect(screen.queryByText('/home/me/dev/2d/jump')).toBeNull();
+	cleanup();
+	const { container } = render(GamesPage, { props: { afe: fakeAfe({ folders, names }).afe } });
+	await screen.findByText('5 assets');
+	expect(container.querySelector('.path')).toBeNull();
+	expect(screen.getAllByRole('option').some((o) => o.hasAttribute('title'))).toBe(false);
+});
+
+test('T-GODOT-ASSETS-CMP-025 with their paths, games of one name are told apart by the folder they are in, with no number', async () => {
+	const games = tempRoot();
+	for (const path of ['a/demo', 'b/demo', 'c/demo']) makeGame(games, path);
+	const { afe } = fakeAfe({
+		folders: { g1: `${games}/a/demo`, g2: `${games}/b/demo`, g3: `${games}/c`, g4: `${games}/a/demo` },
+		labels: { g1: 'Games (/a/demo)', g2: 'Games (/srv/b/demo)', g3: 'Games (c)', g4: 'Games (D:\\w\\demo)' },
+		names: { g1: 'demo', g2: 'demo', g3: 'c', g4: 'demo' },
+		paths: { g1: '/demo', g2: '/srv/b/demo', g3: '/srv/c', g4: 'D:\\w\\demo' }
+	});
+	render(GamesPage, { props: { afe } });
+	await shown('demo (/)');
+	expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['demo (/)', 'demo (/srv/b)', 'demo (/srv/c)', 'demo (D:\\w)']);
+});
+
 /** makeGame's game with a record of hero.json and coin.sfx.json, whose dates say the opposite of their contents: only the sound was edited. */
 function recordedGame(record?: string) {
 	const games = tempRoot();

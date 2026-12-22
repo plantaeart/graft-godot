@@ -48,8 +48,8 @@ class HttpError extends Error {
 	}
 }
 
-/** `afe.files` for the given root ids -> folders. `fail` makes a call reject with that status; `names` gives a root its `folder` (an older AFE has none). */
-export function filesOver(folders: Record<string, string>, labels: Record<string, string> = {}, fail: { status?: number } = {}, names: Record<string, string> = {}) {
+/** `afe.files` for the given root ids -> folders. `fail` makes a call reject with that status; `names` gives a root its `folder` and `paths` its `path` (an older AFE has none). */
+export function filesOver(folders: Record<string, string>, labels: Record<string, string> = {}, fail: { status?: number } = {}, names: Record<string, string> = {}, paths: Record<string, string> = {}) {
 	const at = (root: string, path: string) => {
 		if (fail.status) throw new HttpError(fail.status);
 		if (!(root in folders)) throw new HttpError(404);
@@ -58,7 +58,7 @@ export function filesOver(folders: Record<string, string>, labels: Record<string
 	return {
 		roots: async () => [
 			{ id: 'own', label: 'Own', mode: 'read-write' },
-			...Object.keys(folders).map((id) => ({ id, label: labels[id] ?? id, mode: 'read', ...(names[id] ? { folder: names[id] } : {}) }))
+			...Object.keys(folders).map((id) => ({ id, label: labels[id] ?? id, mode: 'read', ...(names[id] ? { folder: names[id] } : {}), ...(paths[id] ? { path: paths[id] } : {}) }))
 		],
 		list: async (root: string, path: string) => {
 			const dir = at(root, path);
