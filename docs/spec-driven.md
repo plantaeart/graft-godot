@@ -21,7 +21,7 @@ Three kinds of work (feature, refactor, bug) share this one gate: spec, **stop**
 | `specs/INDEX.md`                     | generated, small enough to read whole: counts by type and status, one row per spec (code, title, status, summary) |
 | `specs/TESTS.md`                     | generated: every test code, the file that defines it and the specs that name it (open it only to look a code up)  |
 | `docs/design/`                       | the design brief: pitch, pillars, story, art direction. Not testable, so never a spec: a spec quotes it           |
-| `.agents/skills/afe-godot-spec/scripts/` | the checker and its commands (`just spec ...`): plain node, no dependency; its tests run with `node --test`       |
+| `.agents/skills/afe-spec/scripts/`   | the checker and its commands (`just spec ...`): plain node, no dependency; its tests run with `node --test`       |
 
 ## Codes
 
@@ -50,5 +50,5 @@ Rule R / Invariant I  <-  Acceptance A (names what it covers)  <-  test code T (
 - **One spec per capability**, not per rule and not per system: the unit is "what you would describe in one paragraph and prove with a handful of tests".
 - **Testable rules only.** Story, mood and art direction are design material: they live in `docs/design/`, where nothing pretends to prove them.
 - **Tombstones, not deletion**: a code is never reused.
-- **The template is JSON, not YAML**: the tool has no dependency, so it ships nothing to parse YAML with. The trade-off is the missing comments: the `afe-godot-spec` skill documents every key.
-- **A lean port of AFE's checker.** Kept: the format, the statuses, the chain, the generated index, `check | index | new | next-test | show | impact | status | remove`. Left out on purpose: the audit (drift, similar titles, unspecified files), the import-graph test selection and the vitest/Playwright runners. A Godot game's whole suite runs in seconds, so `just verify` runs all of it.
+- **The template of a game is JSON**: the `afe-godot-spec` skill documents every key. The tool reads a YAML one too.
+- **One checker for every project**: the tool of the `afe-spec` skill, with the GUT rules in the game's template. Its other commands (`audit`, `tests`, `context`) work on a game too, but a game's whole suite runs in seconds, so `just verify` runs all of it.

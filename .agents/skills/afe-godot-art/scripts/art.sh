@@ -8,22 +8,20 @@
 #   tileset <game> <spec.json> [--check]                       assets/tiles/<name>.png atlas + <name>.tres TileSet
 #   --outdated <game> [--dry-run]                              makes again every asset whose kept spec was edited (outdated.ts)
 # Each run keeps its source in assets/source/ (the spec, the score, the preset and seed) and records there, in art.lock,
-# the contents of the spec and of what it made: --outdated and the Game assets page compare with it, not with dates.
+# the contents of the spec and of what it made: --outdated compares with it, not with dates.
 # The formats are in the header of sprite.py, sfx.mjs and music.py, and in the afe-godot-art skill.
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
-core=$here/../../../../core/record.ts # the Graft's, absent when this skill was copied alone
 kind=${1:-}
 game=${2:-}
 shift 2 2>/dev/null || true
 if [ "$kind" = --outdated ]; then
-	[ -f "$core" ] || { echo "art: --outdated needs the whole graft-godot folder, not only this skill" >&2; exit 2; }
 	exec node "$here/outdated.ts" "$game" "$@"
 fi
 [ -f "$game/project.godot" ] || { echo "art: '$game' is not a Godot game (no project.godot): give the game's folder after the kind" >&2; exit 1; }
 
 # The spec as this run renders it. Its date is the run's start: a kept source carries it, and where there is no record yet
-# one newer than its output means "edited since, make it again" (Game assets).
+# one newer than its output means "edited since, make it again".
 started=$(mktemp)
 trap 'rm -f "$started"' EXIT
 
@@ -37,7 +35,7 @@ keep() {
 
 # record <kind> <kept spec name> <spec as rendered> [sound name]: the asset is made, so a record that cannot be written only warns
 record() {
-	{ [ -f "$core" ] && node "$here/outdated.ts" --record "$game" "$@"; } || echo "art: the asset is made, but it could not be recorded" >&2
+	node "$here/outdated.ts" --record "$game" "$@" || echo "art: the asset is made, but it could not be recorded" >&2
 }
 
 case "$kind" in

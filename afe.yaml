@@ -21,8 +21,8 @@ cards:
     description: Spec first, then tests, then code
     prompt: "I want to add a feature to my game. Use the afe-godot-spec skill: write the spec first and stop until I accept it."
   - title: Check my game
-    description: "The verify gate: import, scripts, lint, unit, scene, e2e"
-    prompt: "Run the verify gate on my game and report PASS or FAIL for each step, with the first failure."
+    description: "The verify gate: import, scripts, art, lint, unit, scene, e2e, and pictures of the game"
+    prompt: "Run the verify gate on my game and report PASS or FAIL for each step, with the first failure. Open the pictures of its look step and tell me what looks wrong."
 #   - id: my-graft
 #     label: My Graft # name in the Grafts page (default: the folder or repository name)
 #     path: ../my-graft # relative to this folder (in a compose deploy: an absolute path under AFE_GRAFTS_DIR instead); or `git: <url>` (+ `ref`, `update: pinned|auto`)

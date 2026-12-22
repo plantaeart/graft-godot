@@ -1,8 +1,12 @@
 // Pure helpers for the Game assets module: what a game is, which files are assets, which spec made one.
-// The scripts of the afe-godot-art skill use `sourceNames` too: node runs this file as it is.
+// What the scripts of the afe-godot-art skill write down (record.ts) is read here with the same code.
 // Paths are relative to a root (a granted folder or the chat's project) and use `/`.
 
-import { hashText, parseRecord, RECORD_NAME } from './record.ts';
+import {
+	hashText, parseRecord, RECORD_NAME, SOURCE_DIR, sourceNames, type GroupId
+} from '../.agents/skills/afe-godot-art/scripts/record.ts';
+
+export { SOURCE_DIR, sourceNames, type GroupId };
 
 /** One entry of `afe.files.list`. */
 export type Entry = { name: string; kind: string; size: number; mtime: number };
@@ -29,7 +33,6 @@ export const join = (...parts: string[]) => parts.filter(Boolean).join('/');
 export const basename = (path: string) => path.slice(path.lastIndexOf('/') + 1);
 const stemOf = (name: string) => (name.includes('.') ? name.slice(0, name.lastIndexOf('.')) : name);
 
-export type GroupId = 'sprites' | 'tiles' | 'sfx' | 'music' | 'models';
 export const GROUPS: { id: GroupId; dir: string; kind: Kind }[] = [
 	{ id: 'sprites', dir: 'assets/sprites', kind: 'image' },
 	{ id: 'tiles', dir: 'assets/tiles', kind: 'image' },
@@ -37,7 +40,6 @@ export const GROUPS: { id: GroupId; dir: string; kind: Kind }[] = [
 	{ id: 'music', dir: 'assets/audio/music', kind: 'audio' },
 	{ id: 'models', dir: 'assets/models', kind: 'model' }
 ];
-export const SOURCE_DIR = 'assets/source';
 
 export type Limits = { depth: number; limit: number };
 export const ASSET_LIMITS: Limits = { depth: 3, limit: 300 };
@@ -100,24 +102,6 @@ export type Asset = {
 	/** The spec changed since it made the file: by content with a record (`applyRecord`), else by date. */
 	stale: boolean;
 };
-
-/** The spec file names that can have made the asset `name` of `group` (best match first). */
-export function sourceNames(group: GroupId | null, name: string): string[] {
-	const stem = stemOf(name);
-	switch (group) {
-		case 'sprites': {
-			// art.sh writes `<spec>_<animation>.png`: the spec name is a prefix up to an underscore.
-			const prefixes: string[] = [];
-			for (let i = stem.lastIndexOf('_'); i > 0; i = stem.lastIndexOf('_', i - 1)) prefixes.push(stem.slice(0, i));
-			return [`${stem}.json`, ...prefixes.map((p) => `${p}.json`)];
-		}
-		case 'tiles': return [`${stem}.tileset.json`, `${stem}.json`];
-		case 'sfx': return [`${stem}.sfx.json`];
-		case 'music': return [`${stem}.music.json`];
-		case 'models': return [`${stem}.model.json`];
-		default: return [`${stem}.json`];
-	}
-}
 
 /** `sources`: file name in `assets/source/` -> mtime. */
 export function makeAsset(game: string, group: GroupId | null, found: Found, sources: Map<string, number>): Asset {

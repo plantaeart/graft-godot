@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The record of how a game's assets were made (assets/source/art.lock, format in the Graft's core/record.ts) and the assets
+// The record of how a game's assets were made (assets/source/art.lock, format in record.ts) and the assets
 // whose spec changed since. art.sh runs both; the asset tools next to this file do the rendering.
 // Usage: node outdated.ts <game> [--dry-run]
 //          makes again what an edited spec made, by content and never by date; a file changed by hand is named, not
@@ -10,8 +10,9 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
-import { SOURCE_DIR, sourceNames } from '../../../../core/assets.ts';
-import { formatRecord, hashBytes, hashText, parseRecord, RECORD_NAME, type ArtKind, type ArtRecord, type Made } from '../../../../core/record.ts';
+import {
+	formatRecord, hashBytes, hashText, parseRecord, RECORD_NAME, SOURCE_DIR, sourceNames, type ArtKind, type ArtRecord, type Made
+} from './record.ts';
 
 const here = import.meta.dirname;
 const SPRITES = 'assets/sprites';

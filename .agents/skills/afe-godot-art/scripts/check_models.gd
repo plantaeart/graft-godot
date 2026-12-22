@@ -1,3 +1,4 @@
+#!/usr/bin/env -S godot --headless --script
 extends SceneTree
 # Loads every assets/models/*.glb of the game and fails when one does not import or has no MeshInstance3D.
 # Usage: godot --headless --path <game> --script check_models.gd   (the game is imported first)

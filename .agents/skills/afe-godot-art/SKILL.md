@@ -2,7 +2,7 @@
 name: afe-godot-art
 description: Use when making or importing art or sound for a Godot 4 game - pixel-art sprites and frame animations, tilesets, low-poly 3D models with animation clips, sound effects and chiptune music loops written as code (no paid service, same input gives the same file).
 license: MIT
-compatibility: Needs python3 with Pillow and NumPy, node (sfx, 3D models and the record of what was made; `just setup` installs jsfxr, three.js and glTF-Transform), ffmpeg for OGG output, and godot on the PATH.
+compatibility: Needs python3 with Pillow and NumPy, node (sfx with jsfxr, 3D models with three.js and glTF-Transform, and the record of what was made), ffmpeg for OGG output, and godot on the PATH.
 ---
 
 # Art and sound
@@ -46,7 +46,7 @@ Sprites, animations and sound are **written as code** by the agent: a spec file 
    ```
 
    `--name run` names the animation; `--no-loop` for a one-shot. It refuses a sheet whose width is not a multiple of the frame count.
-6. **Look at it in a running scene**: with a display, `godot --path <game> --write-movie frame.png --quit-after 3` and read the PNG. Art nobody looked at in a running scene is not done.
+6. **Look at it in a running scene**: `shot.sh <game> <scene> --overview` (skill `afe-godot-testing`), then open the PNGs. Art nobody looked at in a running scene is not done.
 7. **Specs**: an art spec states what a test can prove (frame count, size, animation list of a resource). The look is the user's call.
 
 Each `art.sh` run keeps its source in `assets/source/` (`<name>.json` sprite spec, `<name>.tileset.json`, `<name>.model.json`, `<name>.music.json` score, `<name>.sfx.json` preset and seed): commit them. `afe-godot-verify`'s `art` step fails when a spec no longer renders to its file, or a `.glb` has no mesh.
@@ -85,7 +85,7 @@ Exit 0: nothing is left to do; 1: something was left alone or failed (with `--dr
 
 ## 3D models
 
-`art.sh model <game> <name>.model.json` writes `assets/models/<name>.glb` (three.js, then glTF-Transform dedup, weld and prune) and keeps the spec. Deterministic: same spec, same bytes. Lengths are metres, angles degrees. Needs `just setup` (three.js and glTF-Transform in the Graft's `.cache/model`), else `MODEL_NODE_MODULES=/path/to/node_modules`.
+`art.sh model <game> <name>.model.json` writes `assets/models/<name>.glb` (three.js, then glTF-Transform dedup, weld and prune) and keeps the spec. Deterministic: same spec, same bytes. Lengths are metres, angles degrees. Needs `three`, `@gltf-transform/core` and `@gltf-transform/functions`: in `.cache/model/node_modules` of the folder that holds `.agents/` (where a project's setup recipe installs them), in the current folder's `node_modules`, or `MODEL_NODE_MODULES=/path/to/node_modules`.
 
 - `parts`: a tree (`children`); each has a unique `name` (letters, digits, `_`, `-`), optional `shape` (no shape = an empty group), `position`, `rotation`, `scale`, `material`. Shapes: `box {size [x,y,z]}`, `sphere {radius}`, `cylinder {radius, height}`, `cone {radius, height}`, `plane {size [x,z]}` (flat, facing up), `torus {radius, tube}`; `segments` (default 16) sets the smoothness.
 - `materials`: name to `{color, roughness, metalness, emissive}` (`#rrggbb`; roughness and metalness 0 to 1). A part with none gets a light grey.
@@ -107,11 +107,11 @@ Exit 0: nothing is left to do; 1: something was left alone or failed (with `--dr
 }
 ```
 
-Look at it: open the `.glb` in AFE's 3D view, or in Godot (`godot --headless --path <game> --import` first); with a display, put it in a scene and run `godot --path <game> --write-movie`. `art.sh model <game> <spec> --check` fails when the `.glb` differs from its spec. Not supported: skinned or rigged models, textures, imported meshes; the look is the user's call.
+Look at it: open the `.glb` in a 3D viewer, or in Godot (`godot --headless --path <game> --import` first); then put it in a scene and take its picture with `shot.sh` (skill `afe-godot-testing`). `art.sh model <game> <spec> --check` fails when the `.glb` differs from its spec. Not supported: skinned or rigged models, textures, imported meshes; the look is the user's call.
 
 ## Sound effects
 
-`art.sh sfx <game> <preset> <name>.wav [--seed N]` writes `assets/audio/sfx/<name>.wav` (`.ogg` converts with ffmpeg). Needs jsfxr: `just setup` installs it in the Graft's `.cache/jsfxr`, which `art.sh` finds; else `npm install jsfxr` in the current folder, or `JSFXR_MJS=/path/to/sfxr.mjs`. Presets: `pickupCoin laserShoot explosion powerUp hitHurt jump blipSelect synth tone click random`. A seed is a sound: same preset and seed, same bytes. Try seeds 1, 2, 3... and keep the one the user likes; write the seed in the spec or file name. Nothing to hear in headless mode: the user listens.
+`art.sh sfx <game> <preset> <name>.wav [--seed N]` writes `assets/audio/sfx/<name>.wav` (`.ogg` converts with ffmpeg). Needs jsfxr: in `.cache/jsfxr/node_modules` of the folder that holds `.agents/` (where a project's setup recipe installs it), else `npm install jsfxr` in the current folder, or `JSFXR_MJS=/path/to/sfxr.mjs`. Presets: `pickupCoin laserShoot explosion powerUp hitHurt jump blipSelect synth tone click random`. A seed is a sound: same preset and seed, same bytes. Try seeds 1, 2, 3... and keep the one the user likes; write the seed in the spec or file name. Nothing to hear in headless mode: the user listens.
 
 ## Music
 

@@ -9,16 +9,16 @@
       "sourceType": "github"
     },
     "afe-get-context": {
-      "commit": "67408086fe523f698e26be6fab2f7b4f80e20874",
-      "computedHash": "5a8d4653de485a787ad0df35adc4838c31085a9e17cdf1c7c3ad7c430ea2c3d8",
+      "commit": "ca2b2f7e913e2d64a75c4f85920b6be79ac17dec",
+      "computedHash": "e0994d0490a0cfcd4a8fff5e90d78e7939fb221cc2176648afce22a51e7cc3ab",
       "installMode": "copy",
       "skillPath": "skills/core/afe-get-context/SKILL.md",
       "source": "plantaeart/afe-sanctuary-skills",
       "sourceType": "github"
     },
     "afe-godot-art": {
-      "commit": "67408086fe523f698e26be6fab2f7b4f80e20874",
-      "computedHash": "90b1107bcc0d85f9d01489f95ac84d0dab1b73e0da876e1a80ceda0a219fef23",
+      "commit": "ca2b2f7e913e2d64a75c4f85920b6be79ac17dec",
+      "computedHash": "8eb9d0866d134e0b6f8e479078be5dd3ef5dc2af1e548cf1a4726e50a90653c6",
       "installMode": "copy",
       "skillPath": "skills/domain/afe-godot-art/SKILL.md",
       "source": "plantaeart/afe-sanctuary-skills",
@@ -41,40 +41,40 @@
       "sourceType": "github"
     },
     "afe-godot-delegation-plan": {
-      "commit": "67408086fe523f698e26be6fab2f7b4f80e20874",
-      "computedHash": "361827273c3ab279eb932476779cfb39b6f67b0024a81ff8de55a655fd7e8b6a",
+      "commit": "ca2b2f7e913e2d64a75c4f85920b6be79ac17dec",
+      "computedHash": "501ec917015ee9ae032446a9598495231ceb80045058d117b41cb4f05a765e71",
       "installMode": "copy",
       "skillPath": "skills/domain/afe-godot-delegation-plan/SKILL.md",
       "source": "plantaeart/afe-sanctuary-skills",
       "sourceType": "github"
     },
     "afe-godot-new": {
-      "commit": "67408086fe523f698e26be6fab2f7b4f80e20874",
-      "computedHash": "cc921ece98b07e14736f6bf3a683494bdab7666b52e932857d5700433f7e242b",
+      "commit": "ca2b2f7e913e2d64a75c4f85920b6be79ac17dec",
+      "computedHash": "96d24883e8942cb50ce4b4a37fc1886b01e88b386c9fe3089b438f860b673829",
       "installMode": "copy",
       "skillPath": "skills/domain/afe-godot-new/SKILL.md",
       "source": "plantaeart/afe-sanctuary-skills",
       "sourceType": "github"
     },
     "afe-godot-spec": {
-      "commit": "67408086fe523f698e26be6fab2f7b4f80e20874",
-      "computedHash": "2e386af1206f40eb4a16909c7188e7bca235f8f39eade27acc86648655dfa971",
+      "commit": "ca2b2f7e913e2d64a75c4f85920b6be79ac17dec",
+      "computedHash": "1b3a10fc705012519eaafc9b9201cc45046628e7bc9c34434506e98c561cd6dc",
       "installMode": "copy",
       "skillPath": "skills/domain/afe-godot-spec/SKILL.md",
       "source": "plantaeart/afe-sanctuary-skills",
       "sourceType": "github"
     },
     "afe-godot-testing": {
-      "commit": "67408086fe523f698e26be6fab2f7b4f80e20874",
-      "computedHash": "eeaab1a2acda65a860ff144ede532dbce005d0765ca39c403db3fd3e63384e3a",
+      "commit": "ca2b2f7e913e2d64a75c4f85920b6be79ac17dec",
+      "computedHash": "6c6b07f3a8b4ab5570387371c5489e57fde647c00c2ecd87472dc777fe92210b",
       "installMode": "copy",
       "skillPath": "skills/domain/afe-godot-testing/SKILL.md",
       "source": "plantaeart/afe-sanctuary-skills",
       "sourceType": "github"
     },
     "afe-godot-verify": {
-      "commit": "67408086fe523f698e26be6fab2f7b4f80e20874",
-      "computedHash": "e45ddade637d855adb92eb89d74d2b3d7cf5580e5829dedcd5dd586f92cb8422",
+      "commit": "ca2b2f7e913e2d64a75c4f85920b6be79ac17dec",
+      "computedHash": "80fb19b5672ac274b6449745a0c97a999a4b0ba787f66a2deadef0572e50399a",
       "installMode": "copy",
       "skillPath": "skills/domain/afe-godot-verify/SKILL.md",
       "source": "plantaeart/afe-sanctuary-skills",
@@ -105,24 +105,24 @@
       "sourceType": "github"
     },
     "afe-spec": {
-      "commit": "1168b13e434d07593f0ed935e39c1fb41343131b",
-      "computedHash": "f5594e5875a2aa8766fa99c02291137b00d54e9b5e773a09e658e3b73e98559b",
+      "commit": "ca2b2f7e913e2d64a75c4f85920b6be79ac17dec",
+      "computedHash": "b81a663e0ab601bfab360b673824989214ddc75e143e3d5b8fa2ee032ca3e52a",
       "installMode": "copy",
       "skillPath": "skills/core/afe-spec/SKILL.md",
       "source": "plantaeart/afe-sanctuary-skills",
       "sourceType": "github"
     },
     "afe-testing": {
-      "commit": "4be3cef9bd9c4b53a94cac6066f43cd45c68b0fa",
-      "computedHash": "70f3755a14ae67aa5c184047e8096934ac6c62d3e35b4ff322a8a83aee93179d",
+      "commit": "ca2b2f7e913e2d64a75c4f85920b6be79ac17dec",
+      "computedHash": "24e97e6021034306e6c3d436c7456bb86a55f955a07001779c2c9956737759ab",
       "installMode": "copy",
       "skillPath": "skills/core/afe-testing/SKILL.md",
       "source": "plantaeart/afe-sanctuary-skills",
       "sourceType": "github"
     },
     "afe-verify": {
-      "commit": "4be3cef9bd9c4b53a94cac6066f43cd45c68b0fa",
-      "computedHash": "f5b6fd73e9b11592c721c4a2ec8d16e45d1e4d934ecec380ceb5eb741f716801",
+      "commit": "ca2b2f7e913e2d64a75c4f85920b6be79ac17dec",
+      "computedHash": "ae4852a139a37b4a4a1abe1b4b7a25f7fb8927203bd32ce0e9803c84e4ec4e08",
       "installMode": "copy",
       "skillPath": "skills/core/afe-verify/SKILL.md",
       "source": "plantaeart/afe-sanctuary-skills",
@@ -153,8 +153,8 @@
       "sourceType": "github"
     },
     "grilling": {
-      "commit": "c31e1691f9d22911b0819d8bf8e4624fdf190a9f",
-      "computedHash": "2ec305e94fd9cc7fb73af2d068c70ab9afe7f9a90d5a0dfb982b00a8f8f350a3",
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "computedHash": "d5a97de4772ce8bd340be2870235fe94a0c97ec19cfb33f1d9459d59a9dbbd40",
       "installMode": "copy",
       "skillPath": "skills/productivity/grilling/SKILL.md",
       "source": "mattpocock/skills",

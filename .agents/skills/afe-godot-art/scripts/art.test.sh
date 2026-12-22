@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
 # Tests of art.sh tileset (atlas, .tres loaded by Godot, determinism, --check), of art.sh --outdated and its record, and of the verify gate's art step.
-# Skips what needs godot or the 3D tools when they are absent.
+# Skips what needs Pillow, godot or the 3D tools when they are absent.
+# shellcheck disable=SC2015 # `ok` never fails
 set -uo pipefail
+export PYTHONDONTWRITEBYTECODE=1
+python3 -c "import PIL, numpy" 2>/dev/null || { echo "skip art tests: python3 with Pillow and NumPy not found"; exit 0; }
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
-art="bash $here/art.sh"
+arts() { bash "$here/art.sh" "$@"; }
 verify=$here/../../afe-godot-verify/scripts/verify.sh
 godot=${GODOT:-godot}
 tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
+trap 'rm -rf "$tmp"' EXIT # rm-ok: mktemp dir
 fails=0
 ok() { echo "ok   $1"; }
 bad() { echo "FAIL $1"; fails=$((fails + 1)); }
@@ -22,7 +25,7 @@ cat >"$tmp/ground.tileset.json" <<'J'
  "tiles": {"grass": ["gggg", "gggg", "gggg", "gggg"], "dirt": ["dddd", "d..d", "d..d", "dddd"], "mix": ["gdgd", "dgdg", "gdgd", "dgdg"]}}
 J
 
-expect "tileset renders" $art tileset "$game" "$tmp/ground.tileset.json"
+expect "tileset renders" arts tileset "$game" "$tmp/ground.tileset.json"
 python3 - "$game" <<'P' && ok "atlas is 2 columns x 2 rows of 4px tiles" || bad "atlas size"
 import sys
 from PIL import Image
@@ -30,15 +33,15 @@ assert Image.open(sys.argv[1] + "/assets/tiles/ground.png").size == (8, 8)
 P
 [ -f "$game/assets/source/ground.tileset.json" ] && ok "source kept" || bad "source kept"
 cp "$game/assets/tiles/ground.png" "$tmp/a.png"; cp "$game/assets/tiles/ground.tres" "$tmp/a.tres"
-$art tileset "$game" "$tmp/ground.tileset.json" >/dev/null
+arts tileset "$game" "$tmp/ground.tileset.json" >/dev/null
 cmp -s "$tmp/a.png" "$game/assets/tiles/ground.png" && cmp -s "$tmp/a.tres" "$game/assets/tiles/ground.tres" && ok "tileset is deterministic" || bad "tileset is deterministic"
-expect "tileset --check passes" $art tileset "$game" "$game/assets/source/ground.tileset.json" --check
+expect "tileset --check passes" arts tileset "$game" "$game/assets/source/ground.tileset.json" --check
 
 bad_spec() { sed "$1" "$tmp/ground.tileset.json" >"$tmp/bad.tileset.json"; }
 bad_spec 's/"dddd", "d..d", "d..d", "dddd"/"dddd", "d..d", "d..d"/'
-refuse "a short tile is refused" "tile 'dirt'.*is 4x3, tile_size is 4" $art tileset "$game" "$tmp/bad.tileset.json"
+refuse "a short tile is refused" "tile 'dirt'.*is 4x3, tile_size is 4" arts tileset "$game" "$tmp/bad.tileset.json"
 bad_spec 's/"gggg", "gggg", "gggg", "gggg"/"gggg", "gggg", "ggxg", "gggg"/'
-refuse "an unknown character is refused" "tile 'grass' row 2 col 2: 'x'" $art tileset "$game" "$tmp/bad.tileset.json"
+refuse "an unknown character is refused" "tile 'grass' row 2 col 2: 'x'" arts tileset "$game" "$tmp/bad.tileset.json"
 
 if command -v "$godot" >/dev/null 2>&1; then
 	"$godot" --headless --path "$game" --import >"$tmp/import.log" 2>&1
@@ -59,7 +62,6 @@ fi
 # --outdated: what is made again, what is left alone, by content and not by date
 echo "--- outdated"
 g="$tmp/my game" src="$tmp/my game/assets/source" spr="$tmp/my game/assets/sprites" lock="$tmp/my game/assets/source/art.lock"
-arts() { bash "$here/art.sh" "$@"; }
 # outdated <label> <exit code> <regex of the output, '' for any> [args]: a run of --outdated on the game with a space in its path
 outdated() {
 	local label=$1 want=$2 re=$3 code; shift 3
@@ -154,7 +156,7 @@ arts --outdated "$tmp" >/dev/null 2>&1; [ $? = 2 ] && ok "a folder that is no ga
 outdated "an unknown option exits 2" 2 'usage: art.sh --outdated' --nope
 
 if [ ! -d "$here/../../../../.cache/jsfxr/node_modules/jsfxr" ] && [ -z "${JSFXR_MJS:-}" ]; then
-	echo "skip sound effect tests: run just setup"
+	echo "skip sound effect tests: jsfxr is not installed"
 else
 	sfx=$g/assets/audio/sfx
 	arts sfx "$g" pickupCoin coin.wav --seed 3 >/dev/null; arts sfx "$g" jump hop.ogg >/dev/null; cp "$sfx/coin.wav" "$tmp/coin.old"
@@ -170,20 +172,20 @@ fi
 # the gate's art step
 echo "--- gate"
 if [ ! -d "$here/../../../../.cache/model/node_modules/three" ] && [ -z "${MODEL_NODE_MODULES:-}" ]; then
-	echo "skip model gate tests: run just setup"
+	echo "skip model gate tests: three.js is not installed"
 elif ! command -v "$godot" >/dev/null 2>&1; then
 	echo "skip model gate tests: godot not found"
 else
 	cat >"$tmp/crate.model.json" <<'J'
 {"parts": [{"name": "Body", "shape": "box"}], "clips": {"spin": {"loop": true, "tracks": [{"part": "Body", "property": "rotation", "times": [0, 1], "values": [[0, 0, 0], [0, 360, 0]]}]}}}
 J
-	expect "model renders" $art model "$game" "$tmp/crate.model.json"
+	expect "model renders" arts model "$game" "$tmp/crate.model.json"
 	sed -i 's/"box"/"sphere"/' "$game/assets/source/crate.model.json"
-	expect "an edited model is made again" $art --outdated "$game"
-	expect "the model is what its spec renders to" $art model "$game" "$game/assets/source/crate.model.json" --check
-	$art model "$game" "$tmp/crate.model.json" >/dev/null
+	expect "an edited model is made again" arts --outdated "$game"
+	expect "the model is what its spec renders to" arts model "$game" "$game/assets/source/crate.model.json" --check
+	arts model "$game" "$tmp/crate.model.json" >/dev/null
 	expect "the kept spec is not newer than the model" test ! "$game/assets/source/crate.model.json" -nt "$game/assets/models/crate.glb"
-	expect "model --check passes" $art model "$game" "$tmp/crate.model.json" --check
+	expect "model --check passes" arts model "$game" "$tmp/crate.model.json" --check
 	"$godot" --headless --path "$game" --import >/dev/null 2>&1
 	expect "gate art step passes" bash "$verify" "$game" --only art
 	cp "$game/assets/tiles/ground.png" "$tmp/ground.keep"
@@ -199,7 +201,7 @@ i=Image.open(p).convert('RGBA'); i.putpixel((0,0),(255,0,0,255)); i.save(p)"
 	cp "$tmp/crate.keep" "$game/assets/models/crate.glb"
 	expect "gate passes again" bash "$verify" "$game" --only art
 	# a glb without a mesh: an empty node
-	MODS=$(ls -d "$here"/../../../../.cache/model/node_modules)
+	MODS=${MODEL_NODE_MODULES:-$here/../../../../.cache/model/node_modules}
 	node --input-type=module -e "
 import { pathToFileURL } from 'node:url';
 import { writeFileSync } from 'node:fs';

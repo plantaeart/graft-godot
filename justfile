@@ -42,7 +42,7 @@ skills-install:
 [positional-arguments]
 spec project *args:
     #!/usr/bin/env bash
-    node '{{justfile_directory()}}/.agents/skills/afe-godot-spec/scripts/spec.ts' --root "$1" "${@:2}"
+    node '{{justfile_directory()}}/.agents/skills/afe-spec/scripts/spec.ts' --root "$1" "${@:2}"
 
 # Scaffold a game in a new or empty folder (its name is the slug): project, main scene, specs/, AGENTS.md, a git repository, and GUT with `--gut <gut.zip>`. `just game new <folder> [--renderer compat|forward|mobile] [--gut <zip>]`; prints the path to import in Godot
 [no-cd]
@@ -51,7 +51,7 @@ game new *args:
     #!/usr/bin/env bash
     sh '{{justfile_directory()}}/.agents/skills/afe-godot-new/scripts/new.sh' "${@:2}"
 
-# The deterministic gate of a game: import, scripts, lint, unit, scene, e2e (as `just verify <game> --no-e2e`)
+# The deterministic gate of a game: import, scripts, art, lint, unit, scene, e2e, look (pictures of the main scene, to open). `just verify <game> --no-e2e` leaves out e2e and look, `--only look` takes the pictures alone
 [no-cd]
 [positional-arguments]
 verify project *args:
@@ -79,14 +79,14 @@ art *args:
     #!/usr/bin/env bash
     bash '{{justfile_directory()}}/.agents/skills/afe-godot-art/scripts/art.sh' "$@"
 
-# Play a scripted session of a game headless: input steps and checks of node state (format in the afe-godot-testing skill)
+# Play a scripted session of a game headless: key, mouse and action steps, checks of node state (format in the afe-godot-testing skill); `--window` also writes its screenshots
 [no-cd]
 [positional-arguments]
 play project script *args:
     #!/usr/bin/env bash
     bash '{{justfile_directory()}}/.agents/skills/afe-godot-testing/scripts/play.sh' "$@"
 
-# A picture of a scene (default: the main one) in <game>/test-results/shots/, drawn in a virtual display when there is one: `just shot <game> [scene] [--wait seconds]`
+# Pictures of a scene (default: the main one) in <game>/test-results/shots/, to open and check: the player's view and, with --overview, the whole scene from above. Drawn in a virtual display when there is one: `just shot <game> [scene] [--overview] [--wait seconds]`
 [no-cd]
 [positional-arguments]
 shot project *args:

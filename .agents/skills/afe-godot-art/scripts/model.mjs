@@ -22,8 +22,8 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-// MODEL_NODE_MODULES, the current folder's node_modules, or the Graft's `.cache/model` (`just setup` installs it there).
-const modules = [process.env.MODEL_NODE_MODULES, resolve('node_modules'), resolve(here, '../../../../.cache/model/node_modules')].find((d) => d && existsSync(`${d}/three/package.json`) && existsSync(`${d}/@gltf-transform/functions/package.json`));
+// MODEL_NODE_MODULES, the current folder's node_modules, or `.cache/model` of the folder that holds `.agents/`.
+export const modules = [process.env.MODEL_NODE_MODULES, resolve('node_modules'), resolve(here, '../../../../.cache/model/node_modules')].find((d) => d && existsSync(`${d}/three/package.json`) && existsSync(`${d}/@gltf-transform/functions/package.json`));
 
 export class SpecError extends Error {}
 const fail = (where, message) => {
@@ -53,7 +53,7 @@ const known = (where, object, keys) => {
 
 function loadDeps() {
 	if (!modules) {
-		console.error('model: three.js and @gltf-transform are not installed: run `just setup` (or `npm install three @gltf-transform/core @gltf-transform/functions`, or set MODEL_NODE_MODULES)');
+		console.error('model: three.js and @gltf-transform are not installed: run your setup recipe (or `npm install three @gltf-transform/core @gltf-transform/functions`, or set MODEL_NODE_MODULES)');
 		process.exit(1);
 	}
 	// GLTFExporter reads blobs with FileReader, which node does not have.
