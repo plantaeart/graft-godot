@@ -63,69 +63,80 @@
 	const current = $derived(games?.find((g) => g.key === picked));
 </script>
 
-<div class="browser">
-	{#if source === 'granted' && games !== null}
-		<div class="add">
-			{#if request}
-				<BaseButton icon="plus" size="sm" onclick={() => void addFolder()}>{afe.t('godot.assets.addFolder')}</BaseButton>
-			{:else}
-				<p class="muted">{afe.t('godot.assets.addHint')}</p>
-			{/if}
-		</div>
+{#snippet add()}
+	{#if source === 'granted' && request}
+		<BaseButton icon="plus" size="sm" onclick={() => void addFolder()}>{afe.t('godot.assets.addFolder')}</BaseButton>
 	{/if}
+{/snippet}
+{#snippet picker()}
+	<BaseSelect
+		label={afe.t('godot.assets.game')}
+		hideLabel
+		options={(games ?? []).map((g) => ({ value: g.key, label: g.name }))}
+		bind:value={picked}
+	/>
+{/snippet}
+
+<div class="browser">
 	{#if failure}
 		<BaseAlert tone="danger">{failure}</BaseAlert>
 	{:else if games === null}
 		<p class="muted"><BaseSpinner /> {afe.t('godot.assets.loading')}</p>
-	{:else if noRoot}
-		<BaseAlert tone="info">
-			{afe.t(source === 'chat' ? 'godot.assets.noChat' : request ? 'godot.assets.noGrantAsk' : 'godot.assets.noGrant')}
-		</BaseAlert>
-		{#if source === 'granted' && request}
-			<div class="add">
-				<BaseButton icon="folder-open" onclick={() => void addFolder()}>{afe.t('godot.assets.chooseFolder')}</BaseButton>
-			</div>
-		{/if}
 	{:else}
+		{#if noRoot}
+			<BaseAlert tone="info">
+				{afe.t(source === 'chat' ? 'godot.assets.noChat' : request ? 'godot.assets.noGrantAsk' : 'godot.assets.noGrant')}
+			</BaseAlert>
+			{#if source === 'granted' && request}
+				<div><BaseButton icon="folder-open" onclick={() => void addFolder()}>{afe.t('godot.assets.chooseFolder')}</BaseButton></div>
+			{/if}
+		{/if}
 		{#each unreadable as line, i (i)}<BaseAlert tone="warning">{line}</BaseAlert>{/each}
-	{/if}
-	{#if games?.length === 0 && withoutGame.length}
-		<BaseAlert tone="info">{afe.t('godot.assets.noGames', { folder: withoutGame.join(', ') })}</BaseAlert>
-	{:else if games?.length}
-		{#if games.length > 1}
-			<BaseSelect
-				label={afe.t('godot.assets.game')}
-				options={games.map((g) => ({ value: g.key, label: g.name }))}
-				bind:value={picked}
+		{#if current}
+			<AssetsGrid
+				{afe}
+				root={current.root}
+				folder={current.folder}
+				game={current.path}
+				name={current.name}
+				picker={games.length > 1 ? picker : undefined}
+				actions={add}
 			/>
 		{/if}
-		{#if current}
-			<AssetsGrid {afe} root={current.root} folder={current.folder} game={current.path} name={current.name} />
+		{#if withoutGame.length && (source === 'granted' || !current)}
+			<BaseAlert tone="info">
+				{current
+					? afe.t('godot.assets.noProject', { folders: withoutGame.join(', ') })
+					: afe.t('godot.assets.noGames', { folder: withoutGame.join(', ') })}
+			</BaseAlert>
 		{/if}
-		{#if source === 'granted' && withoutGame.length}
-			<BaseAlert tone="info">{afe.t('godot.assets.noProject', { folders: withoutGame.join(', ') })}</BaseAlert>
-		{/if}
+		{#if !current && !noRoot}<div>{@render add()}</div>{/if}
+		{#if source === 'granted' && !request}<p class="muted">{afe.t('godot.assets.addHint')}</p>{/if}
 	{/if}
 </div>
 
 <style>
+	/* `relative`: AFE hides a checkbox's name with `position: absolute`; held here it scrolls with the grid instead of stretching the page. */
 	.browser {
+		position: relative;
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
-		padding: 1rem;
+		gap: var(--afe-space-4);
 		height: 100%;
 		min-height: 0;
 		overflow: auto;
+		padding-inline-end: var(--afe-space-2);
 		box-sizing: border-box;
+	}
+	/* The width at which AFE lets a filled page scroll as a whole: the selection bar then sticks to the page. */
+	@media (max-width: 640px) {
+		.browser {
+			overflow: visible;
+			padding-inline-end: 0;
+		}
 	}
 	.muted {
 		color: var(--afe-muted);
 		margin: 0;
-	}
-	.add {
-		display: flex;
-		align-items: center;
-		justify-content: flex-end;
 	}
 </style>
