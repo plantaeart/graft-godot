@@ -1,9 +1,14 @@
 // Pure helpers for the Game assets module: what a game is, which files are assets, which spec made one.
+// The scripts of the afe-godot-art skill use `sourceNames` too: node runs this file as it is.
 // Paths are relative to a root (a granted folder or the chat's project) and use `/`.
+
+import { hashText, parseRecord, RECORD_NAME } from './record.ts';
 
 /** One entry of `afe.files.list`. */
 export type Entry = { name: string; kind: string; size: number; mtime: number };
 export type List = (path: string) => Promise<Entry[]>;
+/** `afe.files.read` on a root: the text of a file. */
+export type Read = (path: string) => Promise<string>;
 
 export type Kind = 'image' | 'audio' | 'model' | 'text' | 'other';
 
@@ -92,7 +97,7 @@ export type Asset = {
 	mtime: number;
 	/** The spec that made it, when `assets/source/` has one. */
 	source: Source | null;
-	/** The spec is newer than the file: it needs regenerating. */
+	/** The spec changed since it made the file: by content with a record (`applyRecord`), else by date. */
 	stale: boolean;
 };
 
@@ -142,12 +147,30 @@ async function sourcesOf(list: List, game: string): Promise<Map<string, number>>
 	}
 }
 
+/** Corrects `stale` (the date rule) for the assets whose spec the game's record holds. A record or a spec that cannot be read changes nothing. */
+async function applyRecord(assets: Asset[], sources: Map<string, number>, game: string, read: Read): Promise<void> {
+	if (!sources.has(RECORD_NAME) || !assets.some((a) => a.source)) return;
+	const record = parseRecord(await read(join(game, SOURCE_DIR, RECORD_NAME)).catch(() => ''));
+	if (!record) return;
+	const hashes = new Map<string, Promise<string | null>>();
+	await Promise.all(
+		assets.map(async (asset) => {
+			const made = asset.source && record[basename(asset.source.path)];
+			if (!asset.source || !made) return;
+			const { path } = asset.source;
+			if (!hashes.has(path)) hashes.set(path, read(path).then(hashText, () => null));
+			const hash = await hashes.get(path);
+			if (hash) asset.stale = hash !== made.spec;
+		})
+	);
+}
+
 const wanted = (kind: Kind, name: string) => kindOf(name) === kind;
 
 export type Loaded = { groups: { id: GroupId; assets: Asset[] }[]; truncated: boolean };
 
 /** Every asset of a game, by group (empty groups left out), with its source spec. */
-export async function loadAssets(list: List, game: string): Promise<Loaded> {
+export async function loadAssets(list: List, game: string, read: Read): Promise<Loaded> {
 	const sources = await sourcesOf(list, game);
 	const groups: Loaded['groups'] = [];
 	let truncated = false;
@@ -163,6 +186,7 @@ export async function loadAssets(list: List, game: string): Promise<Loaded> {
 		const assets = found.files.filter((f) => wanted(g.kind, f.name)).map((f) => makeAsset(game, g.id, f, sources));
 		if (assets.length) groups.push({ id: g.id, assets });
 	}
+	await applyRecord(groups.flatMap((g) => g.assets), sources, game, read);
 	return { groups, truncated };
 }
 
@@ -177,14 +201,16 @@ export function cleanPath(value: unknown): string | null {
 }
 
 /** One asset by its path (the chat block): its entry and, inside a game, its source spec. Null when the file is not there. */
-export async function loadAsset(list: List, path: string): Promise<Asset | null> {
+export async function loadAsset(list: List, path: string, read: Read): Promise<Asset | null> {
 	const parent = path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '';
 	const found = (await list(parent)).find((e) => e.kind === 'file' && e.name === basename(path));
 	if (!found) return null;
 	const game = gameOf(path);
 	const group = game === null ? null : groupOf(game, path);
 	const sources = game === null ? new Map<string, number>() : await sourcesOf(list, game);
-	return makeAsset(game ?? '', group, { path, name: found.name, size: found.size, mtime: found.mtime }, sources);
+	const asset = makeAsset(game ?? '', group, { path, name: found.name, size: found.size, mtime: found.mtime }, sources);
+	await applyRecord([asset], sources, game ?? '', read);
+	return asset;
 }
 
 /** The roots the user granted: not `own`, not `chat`. */

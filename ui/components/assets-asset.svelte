@@ -21,7 +21,7 @@
 		asset = null;
 		(async () => {
 			try {
-				const [found, roots] = await Promise.all([loadAsset((x) => afe.files.list(r, x), p), afe.files.roots()]);
+				const [found, roots] = await Promise.all([loadAsset((x) => afe.files.list(r, x), p, (x) => afe.files.read(r, x)), afe.files.roots()]);
 				if (!live) return;
 				folder = roots.find((x) => x.id === r)?.label ?? r;
 				[asset, phase] = [found, found ? 'loading' : 'missing'];

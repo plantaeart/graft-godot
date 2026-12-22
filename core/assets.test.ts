@@ -4,6 +4,7 @@ import {
 	cleanPath, countAssets, errorText, findGames, gameOf, groupOf, kindOf, loadAsset, loadAssets, sourceNames, staleAssets, walk,
 	type Entry, type List
 } from './assets.ts';
+import { formatRecord, hashText, RECORD_NAME } from './record.ts';
 
 type Tree = Record<string, Record<string, number | null>>; // folder -> { name: mtime | null (a folder) }
 /** A fake `afe.files.list` over a tree; a missing folder rejects like the server (404). */
@@ -80,6 +81,9 @@ test('walk is bounded by depth and by count and reports it', async () => {
 	assert.equal(few.truncated, true);
 });
 
+/** Without a record the specs are never read. */
+const unread = async (path: string): Promise<string> => assert.fail(`read ${path}`);
+
 const GAME: Tree = {
 	'g/assets/sprites': { 'hero_idle.png': 100, 'hero_walk.png': 300, 'hero_idle.png.import': 5 },
 	'g/assets/tiles': { 'ground.png': 100 },
@@ -90,7 +94,7 @@ const GAME: Tree = {
 };
 
 test('loadAssets groups assets, ignores imports and non-matching files, links specs and flags the stale ones', async () => {
-	const loaded = await loadAssets(fake(GAME), 'g');
+	const loaded = await loadAssets(fake(GAME), 'g', unread);
 	assert.deepEqual(loaded.groups.map((g) => [g.id, g.assets.map((a) => a.name)]), [
 		['sprites', ['hero_idle.png', 'hero_walk.png']],
 		['tiles', ['ground.png']],
@@ -106,22 +110,61 @@ test('loadAssets groups assets, ignores imports and non-matching files, links sp
 });
 
 test('loadAssets works without assets/source, with a game at the root, and rethrows other errors', async () => {
-	const none = await loadAssets(fake({ 'assets/audio/sfx': { 'a.wav': 1 } }), '');
+	const none = await loadAssets(fake({ 'assets/audio/sfx': { 'a.wav': 1 } }), '', unread);
 	assert.equal(countAssets(none), 1);
 	assert.equal(none.groups[0].assets[0].source, null);
-	await assert.rejects(loadAssets(async () => { throw Object.assign(new Error('refused'), { status: 403 }); }, 'g'), /refused/);
+	await assert.rejects(loadAssets(async () => { throw Object.assign(new Error('refused'), { status: 403 }); }, 'g', unread), /refused/);
 });
 
 test('loadAsset reads one asset, its spec, and null for a missing file', async () => {
 	const list = fake(GAME);
-	const a = await loadAsset(list, 'g/assets/audio/sfx/coin.wav');
+	const a = await loadAsset(list, 'g/assets/audio/sfx/coin.wav', unread);
 	assert.equal(a?.group, 'sfx');
 	assert.equal(a?.source?.mtime, 150);
 	assert.equal(a?.stale, false);
-	assert.equal(await loadAsset(list, 'g/assets/audio/sfx/none.wav'), null);
-	const stray = await loadAsset(fake({ docs: { 'a.png': 1 } }), 'docs/a.png');
+	assert.equal(await loadAsset(list, 'g/assets/audio/sfx/none.wav', unread), null);
+	const stray = await loadAsset(fake({ docs: { 'a.png': 1 } }), 'docs/a.png', unread);
 	assert.equal(stray?.group, null);
 	assert.equal(stray?.source, null);
+});
+
+/** GAME with a record next to its specs: `hero` and `coin` are recorded, `crate` is not. */
+function recorded(record: string, texts: Record<string, string>) {
+	const list = fake({ ...GAME, 'g/assets/source': { ...GAME['g/assets/source'], 'crate.model.json': 999, [RECORD_NAME]: 1 } });
+	const reads: string[] = [];
+	const read = async (path: string) => {
+		const name = path.slice('g/assets/source/'.length);
+		reads.push(name);
+		const text = name === RECORD_NAME ? record : texts[name];
+		if (text === undefined) throw Object.assign(new Error('gone'), { status: 404 });
+		return text;
+	};
+	return { list, read, reads };
+}
+const RECORD = formatRecord({
+	'hero.json': { kind: 'sprite', spec: hashText('hero'), outputs: {} },
+	'coin.sfx.json': { kind: 'sfx', spec: hashText('coin'), outputs: {} }
+});
+const names = (l: Awaited<ReturnType<typeof loadAssets>>) => staleAssets(l).map((a) => a.name);
+
+test('with a record, an asset is outdated when the content of its spec changed, whatever the dates; a spec it does not hold keeps the date rule', async () => {
+	const g = recorded(RECORD, { 'hero.json': 'hero', 'coin.sfx.json': 'coin, edited' });
+	// By date hero_idle.png would be outdated and coin.wav would not; crate's spec is newer and not recorded.
+	assert.deepEqual(names(await loadAssets(g.list, 'g', g.read)), ['coin.wav', 'crate.glb']);
+	assert.deepEqual(g.reads.sort(), [RECORD_NAME, 'coin.sfx.json', 'hero.json'].sort(), 'each file is read once, and only what is needed');
+	assert.equal((await loadAsset(g.list, 'g/assets/audio/sfx/coin.wav', g.read))?.stale, true);
+	assert.equal((await loadAsset(g.list, 'g/assets/sprites/hero_idle.png', g.read))?.stale, false);
+});
+
+test('a damaged or unreadable record, or a spec that cannot be read, falls back to the dates', async () => {
+	const byDate = ['hero_idle.png', 'crate.glb'];
+	for (const bad of ['', '<<<<<<< HEAD', '[]', '{"version": 2, "specs": {}}', '{"version": 1, "specs": {"hero.json": null}}']) {
+		const g = recorded(bad, { 'hero.json': 'x', 'coin.sfx.json': 'x' });
+		assert.deepEqual(names(await loadAssets(g.list, 'g', g.read)), byDate, bad);
+	}
+	const g = recorded(RECORD, {});
+	assert.deepEqual(names(await loadAssets(g.list, 'g', g.read)), byDate);
+	assert.deepEqual(names(await loadAssets(g.list, 'g', async () => { throw new Error('offline'); })), byDate);
 });
 
 test('cleanPath accepts plain relative file paths only', () => {

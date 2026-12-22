@@ -7,7 +7,7 @@
 			"loading": "Chargement des ressources…",
 			"count": "{count, plural, one {# ressource} other {# ressources}}",
 			"truncated": "Seules les premières ressources de chaque dossier sont affichées.",
-			"stale": "spécification plus récente",
+			"stale": "spécification modifiée",
 			"noAssets": "Pas encore de ressources dans {game}. Demandez à l’assistant de créer un sprite, un son ou un modèle.",
 			"noGames": "Aucun jeu Godot trouvé dans {folder}. Un jeu est un dossier qui contient un fichier project.godot.",
 			"noGrantAsk": "Aucun dossier de jeux pour l’instant. Choisissez le dossier qui contient vos jeux (la lecture seule suffit).",
@@ -35,6 +35,7 @@
 			"prompt": {
 				"regenerate": "Régénère la ressource {name} du jeu {game} à partir de sa spécification source, avec la compétence afe-godot-art, puis réimporte-la.",
 				"reseed": "Régénère l’effet sonore {name} du jeu {game} avec une nouvelle graine, avec la compétence afe-godot-art, puis réimporte-le.",
+				"outdated": "Refais la ressource obsolète {name} du jeu {game} à partir de sa spécification source modifiée : lance d’abord `just art --outdated` sur le jeu (compétence afe-godot-art), demande-moi quoi faire de ce qu’il laisse de côté, puis réimporte-la.",
 				"tweak": "Je veux modifier la ressource {name} du jeu {game}. Utilise la compétence afe-godot-art et demande-moi ce qu’il faut changer.",
 				"use": "Utilise la ressource {name} du jeu {game} dans une scène. La compétence afe-godot-art explique comment l’importer."
 			},
@@ -54,6 +55,7 @@
 			"noProject": "Aucun projet Godot dans {folders}. Un dossier de jeu a un fichier project.godot à sa racine.",
 			"many": {
 				"regenerate": "Régénère ces {count} ressources du jeu {game} à partir de leurs spécifications sources (les effets sonores avec une nouvelle graine), avec la compétence afe-godot-art, puis réimporte-les : {names}.",
+				"outdated": "Refais ces {count} ressources obsolètes du jeu {game} à partir de leurs spécifications sources modifiées : lance d’abord `just art --outdated` sur le jeu (compétence afe-godot-art), demande-moi quoi faire de ce qu’il laisse de côté, puis réimporte-les : {names}.",
 				"tweak": "Je veux modifier ces {count} ressources du jeu {game} : {names}. Utilise la compétence afe-godot-art et demande-moi ce qu’il faut changer.",
 				"use": "Utilise ces {count} ressources du jeu {game} dans une scène : {names}. La compétence afe-godot-art explique comment les importer."
 			},

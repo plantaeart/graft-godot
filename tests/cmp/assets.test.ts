@@ -5,6 +5,7 @@ import AssetsAsset from '../../ui/components/assets-asset.svelte';
 import AssetsBadge from '../../ui/components/assets-badge.svelte';
 import AssetsTool from '../../ui/components/assets-tool.svelte';
 import GamesPage from '../../ui/components/games-page.svelte';
+import { formatRecord, hashText, RECORD_NAME } from '../../core/record.ts';
 import { makeGame, tempRoot, write } from '../support/game.ts';
 import { fakeAfe } from './fake-afe.ts';
 
@@ -25,8 +26,8 @@ test('T-GODOT-ASSETS-CMP-001 the Games page lists the assets of a game by group,
 	expect(src(within(group('Models')).getByRole('img', { name: 'crate.glb' }))).toBe('/files/g1/jump/assets/models/crate.glb');
 	// Imports and other files are not assets; only the sheet whose spec is newer is flagged.
 	expect(screen.queryByText(/\.import/)).toBeNull();
-	expect(screen.getAllByText('source spec is newer')).toHaveLength(1);
-	expect(within(screen.getByRole('article', { name: 'hero_idle.png' })).getByText('source spec is newer')).toBeTruthy();
+	expect(screen.getAllByText('source spec changed')).toHaveLength(1);
+	expect(within(screen.getByRole('article', { name: 'hero_idle.png' })).getByText('source spec changed')).toBeTruthy();
 });
 
 test('T-GODOT-ASSETS-CMP-002 several games get a picker; an empty game, no folder granted and a folder with no game each say so', async () => {
@@ -213,7 +214,9 @@ test('T-GODOT-ASSETS-CMP-018 Regenerate outdated asks for every outdated asset, 
 	const fake = fakeAfe({ folders: { g1: games }, cancel: true });
 	render(GamesPage, { props: { afe: fake.afe } });
 	await u.click(await screen.findByRole('button', { name: 'Regenerate outdated (1)' }));
-	expect(fake.asked[0].text).toMatch(/^Regenerate the hero_idle.png asset/);
+	expect(fake.asked[0].text).toBe(
+		'Make the outdated hero_idle.png asset of the game jump again from its edited source spec: first run `just art --outdated` on the game (afe-godot-art skill), ask me about anything it leaves alone, then import it again.'
+	);
 	expect((screen.getByRole('checkbox', { name: 'Select hero_idle.png' }) as HTMLInputElement).checked).toBe(true);
 	await u.click(screen.getByRole('button', { name: 'Clear' }));
 	expect(screen.queryByText('1 selected')).toBeNull();
@@ -277,4 +280,42 @@ test('T-GODOT-ASSETS-CMP-014 a granted folder that holds no game is named next t
 	render(GamesPage, { props: { afe } });
 	await screen.findByRole('heading', { name: 'jump' });
 	expect(await screen.findByText('No Godot project in Docs. A game folder has a project.godot file at its root.')).toBeTruthy();
+});
+
+/** makeGame's game with a record of hero.json and coin.sfx.json, whose dates say the opposite of their contents: only the sound was edited. */
+function recordedGame(record?: string) {
+	const games = tempRoot();
+	makeGame(games, 'jump');
+	const made = { 'hero.json': '{"palette": {"k": "#000000"}}', 'coin.sfx.json': '{"preset": "pickupCoin", "seed": 1}' };
+	const specs = Object.fromEntries(Object.entries(made).map(([n, text]) => [n, { kind: 'sprite' as const, spec: hashText(text), outputs: {} }]));
+	write(games, { [`jump/assets/source/${RECORD_NAME}`]: record ?? formatRecord(specs) });
+	return games;
+}
+const flagged = () => screen.getAllByText('source spec changed').map((el) => el.closest('article')?.getAttribute('aria-label'));
+
+test('T-GODOT-ASSETS-CMP-020 with a record the page, the chat block and the badge go by the content of the specs; with a damaged one by their dates', async () => {
+	for (const [record, name] of [[undefined, 'coin.wav'], ['<<<<<<< HEAD', 'hero_idle.png']] as const) {
+		const games = recordedGame(record);
+		const { afe, badges } = fakeAfe({ folders: { g1: games, chat: games } });
+		render(GamesPage, { props: { afe } });
+		await screen.findByText('5 assets');
+		expect(flagged()).toEqual([name]);
+		cleanup();
+		render(AssetsAsset, { props: { afe, props: { path: 'jump/assets/audio/sfx/coin.wav' } } });
+		await screen.findByRole('article', { name: 'coin.wav' });
+		expect(screen.queryAllByText('source spec changed')).toHaveLength(name === 'coin.wav' ? 1 : 0);
+		cleanup();
+		render(AssetsBadge, { props: { afe } });
+		await waitFor(() => expect(badges).toEqual([{ count: 1, tone: 'warning' }]));
+		cleanup();
+	}
+});
+
+test('T-GODOT-ASSETS-CMP-021 Regenerate outdated on an edited sound asks to rebuild it from its spec, not with a new seed', async () => {
+	const u = userEvent.setup();
+	const fake = fakeAfe({ folders: { g1: recordedGame() }, labels: { g1: 'Games' } });
+	render(GamesPage, { props: { afe: fake.afe } });
+	await u.click(await screen.findByRole('button', { name: 'Regenerate outdated (1)' }));
+	expect(fake.asked[0].text).toMatch(/^Make the outdated coin.wav asset of the game jump again from its edited source spec: first run `just art --outdated`/);
+	expect(fake.asked[0].text).not.toMatch(/seed/);
 });
