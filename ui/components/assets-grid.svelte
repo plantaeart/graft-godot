@@ -8,16 +8,17 @@
 	import { countAssets, errorText, loadAssets, staleAssets, type Asset, type Loaded } from '../../core/assets.ts';
 	import AssetCard from './asset-card.svelte';
 
-	// `picker` (the list of games) takes the place of the game's name in the header; `actions` come after the grid's own.
+	// `picker` (the list of games) takes the place of the game's name in the header; `actions` come after the grid's own; `location` is the game's whole path.
 	let {
 		afe,
 		root,
 		folder,
 		game,
 		name,
+		location,
 		picker,
 		actions
-	}: { afe: AfeContext; root: string; folder: string; game: string; name: string; picker?: Snippet; actions?: Snippet } = $props();
+	}: { afe: AfeContext; root: string; folder: string; game: string; name: string; location?: string; picker?: Snippet; actions?: Snippet } = $props();
 
 	let loaded = $state<Loaded | null>(null);
 	let failure = $state('');
@@ -69,6 +70,7 @@
 			{#if picker}{@render picker()}{:else}<h3>{name}</h3>{/if}
 			{#if loaded}<span class="muted">{afe.t('godot.assets.count', { count: countAssets(loaded) })}</span>{/if}
 		</div>
+		{#if location}<div class="path muted">{location}</div>{/if}
 		<div class="tools">
 			{#if stale.length}
 				<BaseButton size="sm" onclick={regenerateStale}>
@@ -144,6 +146,18 @@
 		column-gap: var(--afe-space-3);
 		min-width: 0;
 		overflow-wrap: anywhere;
+	}
+	/* A row of its own under the header, never cropped; on a phone the actions wrap, and it stays right under the game. */
+	.path {
+		flex: 0 0 100%;
+		order: 1;
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+	@media (max-width: 640px) {
+		.path {
+			order: 0;
+		}
 	}
 	/* The actions stay in reach while a long grid scrolls. */
 	.selection {

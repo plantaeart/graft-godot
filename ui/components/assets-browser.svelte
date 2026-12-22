@@ -9,8 +9,8 @@
 	// AFE versions that can open the Graft's folder dialog from a module give `files.request`; older ones do not.
 	const request = $derived((afe.files as { request?: () => Promise<void> }).request);
 
-	/** `where`: what tells it from another game of the same name. */
-	type Game = { key: string; root: string; folder: string; path: string; name: string; where: string };
+	/** `where`: what tells it from another game of the same name; `location`: its whole path, to show only (older AFE versions give none). */
+	type Game = { key: string; root: string; folder: string; path: string; name: string; where: string; location?: string };
 	let games = $state<Game[] | null>(null);
 	let noRoot = $state(false);
 	let failure = $state('');
@@ -24,7 +24,7 @@
 	async function discover(known?: Game[] | null) {
 		try {
 			// AFE versions that name a granted folder give `folder`; on older ones its label stands in.
-			const all: { id: string; label: string; folder?: string }[] = await afe.files.roots();
+			const all: { id: string; label: string; folder?: string; path?: string }[] = await afe.files.roots();
 			const roots = source === 'chat' ? all.filter((r) => r.id === 'chat') : grantedRoots(all);
 			noRoot = roots.length === 0;
 			const found: Game[] = [];
@@ -32,6 +32,7 @@
 			const failed: string[] = [];
 			for (const r of roots) {
 				const folder = r.folder ?? r.label;
+				const sep = r.path?.includes('/') ? '/' : '\\';
 				let paths: string[];
 				try {
 					paths = (await findGames((path) => afe.files.list(r.id, path))).games;
@@ -45,8 +46,13 @@
 				}
 				if (!paths.length) none.push(folder);
 				for (const path of paths) {
-					const where = path ? join(folder, ...path.split('/').slice(0, -1)) : r.label;
-					found.push({ key: `${r.id}:${path}`, root: r.id, folder, path, name: basename(path) || folder, where });
+					const location = r.path && path ? [r.path.endsWith(sep) ? r.path.slice(0, -1) : r.path, ...path.split('/')].join(sep) : r.path;
+					const where = location
+						? location.slice(0, location.lastIndexOf(sep)) || sep
+						: path
+							? join(folder, ...path.split('/').slice(0, -1))
+							: r.label;
+					found.push({ key: `${r.id}:${path}`, root: r.id, folder, path, name: basename(path) || folder, where, location });
 				}
 			}
 			withoutGame = none;
@@ -76,7 +82,11 @@
 		const placed = all.map((g) => (tied(names, g.name) ? `${g.name} (${g.where})` : g.name));
 		return all.map((g, i) => {
 			const label = placed[i];
-			return { value: g.key, label: tied(placed, label) ? `${label} ${placed.slice(0, i + 1).filter((n) => n === label).length}` : label };
+			return {
+				value: g.key,
+				label: tied(placed, label) ? `${label} ${placed.slice(0, i + 1).filter((n) => n === label).length}` : label,
+				description: g.location
+			};
 		});
 	});
 </script>
@@ -117,6 +127,7 @@
 				folder={current.folder}
 				game={current.path}
 				name={current.name}
+				location={current.location}
 				picker={source === 'granted' || games.length > 1 ? picker : undefined}
 				actions={add}
 			/>
