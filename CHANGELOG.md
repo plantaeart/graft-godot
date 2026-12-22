@@ -4,6 +4,15 @@ All notable changes to this Graft. Versions are git tags (`v1.2.3`), newest sect
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-22
+
+- The assistant now looks at the game it built. After a change you can see, it takes pictures, opens them, lists what looks wrong (starting view, sky, lighting, scale, empty areas, cut or oversized text, overlaps), fixes it, and tells you which pictures it opened. It may say it could not look only when the machine has no display to draw in. Games made from now on carry this rule in their own `AGENTS.md`; add it to an older game by asking the assistant.
+- `just shot <game> [scene] --overview` also writes a picture of the whole scene from above, fitted to the frame and without the HUD, in 3D and in 2D. The pictures go to the game's `test-results/` folder, which Godot does not import and git does not list.
+- `just verify` ends with a `look` step: the player's view and the overview of the main scene, with their paths. It is skipped, with the reason, where there is no display; `--no-e2e` leaves it out and `--only look` runs it alone.
+- `just play` can move the mouse (`{"mouse": [dx, dy]}`) and click (`{"click": "left", "at": [x, y]}`), in window pixels as a real mouse.
+- Repaired: a session of `just play` with an unknown or malformed step, or with several comparisons in one check of which only the last held, was reported as passed. It fails now.
+- `just spec` uses the checker shared with our other projects. In a game made before this version, run `just spec <game> index` once: the header of the two generated files changed.
+
 ## [0.9.0] - 2026-12-22
 
 - The Game assets page shows the whole path of the selected game under the list of games, and each game of the list shows its own when you point at it. Two games of the same name say the folder they are in. Needs an AFE version that gives the paths; with an older one nothing changes.
