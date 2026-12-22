@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/svelte';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { expect, test } from 'vitest';
 import AssetsAsset from '../../ui/components/assets-asset.svelte';
@@ -62,6 +62,28 @@ test('T-GODOT-ASSETS-CMP-005 a refused or failing folder shows a readable messag
 		expect((await screen.findByRole('alert')).textContent).toMatch(message);
 		unmount();
 	}
+});
+
+test('T-GODOT-ASSETS-CMP-019 a granted folder that is gone is named, the other games still show, and a folder can still be added', async () => {
+	const games = tempRoot();
+	makeGame(games, 'jump');
+	const gone = `${tempRoot()}/gone`;
+	const request = async () => {};
+	const { unmount } = render(GamesPage, { props: { afe: fakeAfe({ folders: { g1: gone, g2: games }, labels: { g1: 'Old games', g2: 'Games' }, request }).afe } });
+	await screen.findByRole('heading', { name: 'jump' });
+	expect(screen.getByText('The folder Old games is not there any more. Put it back, or add another folder.')).toBeTruthy();
+	expect(screen.getByRole('button', { name: 'Add games folder' })).toBeTruthy();
+	unmount();
+	render(GamesPage, { props: { afe: fakeAfe({ folders: { g1: gone }, labels: { g1: 'Old games' }, request }).afe } });
+	expect(await screen.findByText(/The folder Old games is not there any more/)).toBeTruthy();
+	expect(screen.getByRole('button', { name: 'Add games folder' })).toBeTruthy();
+	expect(screen.queryByText(/No Godot game found/)).toBeNull();
+	cleanup();
+	// Two gone folders of one name, beside one with no game: each is told.
+	const empty = tempRoot();
+	render(GamesPage, { props: { afe: fakeAfe({ folders: { g1: gone, g2: gone, g3: empty }, labels: { g1: 'Games', g2: 'Games', g3: 'Docs' }, request }).afe } });
+	expect(await screen.findAllByText(/The folder Games is not there any more/)).toHaveLength(2);
+	expect(screen.getByText(/No Godot game found in Docs/)).toBeTruthy();
 });
 
 test('T-GODOT-ASSETS-CMP-006 an action asks to send a clean sentence naming the skill, the game and the asset, with the paths in the note; nothing is sent before the user confirms', async () => {

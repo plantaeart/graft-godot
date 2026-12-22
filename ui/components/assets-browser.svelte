@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Finds the games in the granted folders (`granted`) or in the open chat's project (`chat`), lets the user pick one and shows its grid.
 	import { BaseAlert, BaseButton, BaseSelect, BaseSpinner, type AfeContext } from '$afe';
-	import { basename, errorText, findGames, grantedRoots } from '../../core/assets.ts';
+	import { basename, errorText, findGames, grantedRoots, statusOf } from '../../core/assets.ts';
 	import AssetsGrid from './assets-grid.svelte';
 
 	let { afe, source }: { afe: AfeContext; source: 'granted' | 'chat' } = $props();
@@ -14,26 +14,38 @@
 	let noRoot = $state(false);
 	let failure = $state('');
 	let picked = $state('');
-	let searched = $state('');
 	/** The granted folders that hold no game: a game folder is one with a project.godot at its root. */
 	let withoutGame = $state<string[]>([]);
+	/** One line per folder that could not be read (gone, offline): the others still show their games. */
+	let unreadable = $state<string[]>([]);
 
 	async function discover() {
 		try {
 			const all = await afe.files.roots();
 			const roots = source === 'chat' ? all.filter((r) => r.id === 'chat') : grantedRoots(all);
 			noRoot = roots.length === 0;
-			searched = roots.map((r) => r.label).join(', ');
 			const found: Game[] = [];
 			const none: string[] = [];
+			const failed: string[] = [];
 			for (const r of roots) {
-				const { games: paths } = await findGames((path) => afe.files.list(r.id, path));
+				let paths: string[];
+				try {
+					paths = (await findGames((path) => afe.files.list(r.id, path))).games;
+				} catch (err) {
+					failed.push(
+						statusOf(err) === '404'
+							? afe.t('godot.assets.folderGone', { folder: r.label })
+							: `${r.label}: ${errorText(err, afe.t)}`
+					);
+					continue;
+				}
 				if (!paths.length) none.push(r.label);
 				for (const path of paths) {
 					found.push({ key: `${r.id}:${path}`, root: r.id, folder: r.label, path, name: basename(path) || r.label });
 				}
 			}
 			withoutGame = none;
+			unreadable = failed;
 			games = found;
 			picked = found[0]?.key ?? '';
 		} catch (err) {
@@ -74,9 +86,12 @@
 				<BaseButton icon="folder-open" onclick={() => void addFolder()}>{afe.t('godot.assets.chooseFolder')}</BaseButton>
 			</div>
 		{/if}
-	{:else if games.length === 0}
-		<BaseAlert tone="info">{afe.t('godot.assets.noGames', { folder: searched })}</BaseAlert>
 	{:else}
+		{#each unreadable as line, i (i)}<BaseAlert tone="warning">{line}</BaseAlert>{/each}
+	{/if}
+	{#if games?.length === 0 && withoutGame.length}
+		<BaseAlert tone="info">{afe.t('godot.assets.noGames', { folder: withoutGame.join(', ') })}</BaseAlert>
+	{:else if games?.length}
 		{#if games.length > 1}
 			<BaseSelect
 				label={afe.t('godot.assets.game')}

@@ -11,6 +11,7 @@
 			"noAssets": "Pas encore de ressources dans {game}. Demandez à l’assistant de créer un sprite, un son ou un modèle.",
 			"noGames": "Aucun jeu Godot trouvé dans {folder}. Un jeu est un dossier qui contient un fichier project.godot.",
 			"noGrantAsk": "Aucun dossier de jeux pour l’instant. Choisissez le dossier qui contient vos jeux (la lecture seule suffit).",
+			"folderGone": "Le dossier {folder} n’existe plus. Remettez-le en place, ou ajoutez un autre dossier.",
 			"chooseFolder": "Choisir le dossier de jeux",
 			"noGrant": "Aucun dossier de jeux pour l’instant. Ouvrez la page Grafts, utilisez le menu ⋮ de ce Graft, choisissez Dossiers… et accordez le dossier qui contient vos jeux (la lecture seule suffit).",
 			"noChat": "Cette conversation n’a pas encore de dossier de jeu à afficher.",

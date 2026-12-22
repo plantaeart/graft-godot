@@ -12,6 +12,7 @@
 			"noGames": "No Godot game found in {folder}. A game is a folder with a project.godot file.",
 			"noGrant": "No games folder yet. Open the Grafts page, use the ⋮ menu of this Graft, choose Folders… and grant the folder that holds your games (read only is enough).",
 			"noGrantAsk": "No games folder yet. Choose the folder that holds your games (read only is enough).",
+			"folderGone": "The folder {folder} is not there any more. Put it back, or add another folder.",
 			"chooseFolder": "Choose the games folder",
 			"noChat": "This chat has no game folder to show yet.",
 			"groups": {
