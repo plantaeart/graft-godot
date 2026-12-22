@@ -4,6 +4,7 @@
 export { default as BaseAlert } from '@afe-lib/components/base/feedback/BaseAlert.svelte';
 export { default as BaseBadge } from '@afe-lib/components/base/feedback/BaseBadge.svelte';
 export { default as BaseButton } from '@afe-lib/components/base/form/BaseButton.svelte';
+export { default as BaseCheckbox } from '@afe-lib/components/base/form/BaseCheckbox.svelte';
 export { default as BaseSpinner } from '@afe-lib/components/base/feedback/BaseSpinner.svelte';
 export { default as BaseActionMenuButton } from './stubs/BaseActionMenuButton.svelte';
 export { default as BaseSelect } from './stubs/BaseSelect.svelte';

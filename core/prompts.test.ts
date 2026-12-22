@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import en from '../ui/locales/en.json' with { type: 'json' };
 import fr from '../ui/locales/fr.json' with { type: 'json' };
 import { makeAsset } from './assets.ts';
-import { actionMessage } from './prompts.ts';
+import { actionMessage, manyMessage } from './prompts.ts';
 
 const t = (key: string, v: Record<string, unknown> = {}) => {
 	const found = key.split('.').reduce<any>((o, k) => o?.[k], en);
@@ -28,4 +28,13 @@ test('the English and French catalogues have the same keys and the same argument
 	assert.deepEqual(Object.keys(b).sort(), Object.keys(a).sort());
 	const args = (s: string) => [...s.matchAll(/\{(\w+)/g)].map((m) => m[1]).filter((n) => !['one', 'other'].includes(n)).sort().join();
 	for (const k of Object.keys(a)) assert.equal(args(b[k]), args(a[k]), k);
+});
+
+test('a long selection keeps the note within what AFE takes, says how many paths are left out, and names every asset in the text', () => {
+	const assets = Array.from({ length: 200 }, (_, i) => ({ ...tile, name: `${i}.png`, path: `g/assets/tiles/${'x'.repeat(40)}${i}.png` }));
+	const { text, note } = manyMessage(t, 'use', assets, 'g', 'Games');
+	assert.ok(note.length <= 2000);
+	const paths = note.split('\n').filter((l) => l.startsWith('g/')).length;
+	assert.ok(paths > 10 && note.endsWith(`And ${200 - paths} more, named in the message.`));
+	assert.match(text, /, 199\.png/);
 });

@@ -1,6 +1,6 @@
 # Graft with a UI part: what users see (branding, modules, optionally other Grafts). Edit it, then run `afe check` here.
 # `afe`: the AFE version this Graft runs. `id`: lowercase-kebab, the source of this Graft's modules (`<id>/<module>`).
-afe: 0.57.0
+afe: 0.58.0
 id: graft-godot
 title: Graft Godot
 description: Create 2D (and 3D) Godot games from idea to release with spec-driven development, a deterministic verify gate, and sprites and sound written as code.
@@ -57,13 +57,13 @@ modules:
     sidebar: games-page # the Games page: pick a game of the granted folder (no `chats:`: a page is not in a chat)
     layout: fill # the page takes the height of the main area; the grid scrolls inside
   - id: assets-chat
-    label: { en: Game assets of the chat, fr: Ressources du jeu de la conversation }
+    label: { en: Game assets, fr: Ressources du jeu }
     icon: box
     description:
-      en: In a Dev chat, the assets of its game in the Toolbox, and a chip that counts them and warns when a source spec is newer than its output
-      fr: Dans une conversation Dev, les ressources de son jeu dans la boîte à outils, et une pastille qui les compte et prévient quand une spécification source est plus récente que son résultat
+      en: In a Dev chat, the assets of its game in the Toolbox, with the number of outdated ones (source spec newer than its output) on the tab
+      fr: Dans une conversation Dev, les ressources de son jeu dans la boîte à outils, avec le nombre de ressources obsolètes (spécification source plus récente que son résultat) sur l’onglet
     toolbar: assets-tool # the same grid for the open chat's game
-    chat-info: assets-chip # asset count and a warning when a source spec is newer than its output
+    toolbar-badge: assets-badge # runs out of sight: the number of outdated assets on the tool's tab
     chats: [dev]
   - id: assets-asset
     label: { en: Game asset, fr: Ressource du jeu }
@@ -73,7 +73,7 @@ modules:
       fr: Une ressource d’un jeu montrée dans une réponse, avec son aperçu et ses actions
     chat-data-show: assets-asset # an afe:graft-godot/assets-asset block with {"path": "assets/audio/sfx/coin.wav"}
 
-# The Games page reads the folder that holds the user's games (read only); the toolbar tool and the chat info read the open Dev chat's project.
+# The Games page reads the folder that holds the user's games (read only); the toolbar tool and its badge read the open Dev chat's project.
 files:
   chat: read
   ask:

@@ -4,6 +4,12 @@ All notable changes to this Graft. Versions are git tags (`v1.2.3`), newest sect
 
 ## [Unreleased]
 
+- Select one or several assets to regenerate, tweak or use them in one message; Regenerate outdated selects every asset whose source spec is newer.
+- The Dev chat tool is now called Game assets, and its tab shows the number of outdated assets; the chip above the message box is gone. Needs AFE 0.58.
+- `just shot <game> [scene]` writes a picture of a scene, and `just play … --window` the screenshots of a session, in a virtual display when there is one; the assistant now looks at the game after a visual change.
+- Repaired: an asset just made by `just art` was shown as outdated (its kept spec was written after it). Assets made before this version show it until they are made again.
+- Repaired: a screenshot as the last step of a session was never written.
+
 ## [0.4.0] - 2026-12-22
 
 - An asset action (Regenerate, Tweak, Use) asks first: AFE shows the message and the chat to send it to, and sends only on Send (AFE versions with `afe.confirmSend`; older ones send at once).

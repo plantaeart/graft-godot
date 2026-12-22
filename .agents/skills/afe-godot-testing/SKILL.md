@@ -73,12 +73,22 @@ When a test of one node is not enough (does the jump arrive, does the score rise
 ] }
 ```
 
-Check state, never timing. A `screenshot` needs a window: run it on a machine with a display (it is skipped, and says so, headless); then read the PNG in `test-results/playtest/`. A session is a test of the game as the player gets it: if it proves a spec, make it a GUT e2e test with the spec's code instead of keeping only the script.
+Check state, never timing. `screenshot` steps need `--window` (`play.sh <game> <script.json> --window`); without it they are skipped, and say so. The PNGs go to `test-results/playtest/`. A session is a test of the game as the player gets it: if it proves a spec, make it a GUT e2e test with the spec's code instead of keeping only the script.
+
+## Looking at the game (required after a visual change)
+
+After you change anything a player sees (a scene, a sprite, a shader, the UI), take a picture and open it before you say it is done:
+
+```sh
+bash S/shot.sh <game> scenes/main.tscn --wait 1    # `just shot <game> [scene]` does the same; no scene: the main one
+```
+
+It prints `SHOT <file>`: read that PNG with your file tool and describe what you see against what was asked. For a state that needs input (after a jump, an open menu), use a scripted session with a `screenshot` step and `--window`. It draws in a virtual display (`xvfb-run`) when the machine has one, so nothing opens on the user's desktop; else in a window on their display. Exit 3 means there is no display: tell the user the look was not checked. A `NOTE` about the renderer means lights and effects can differ from the real game. A picture shows the look, never the behavior: checks still prove that.
 
 ## Traps
 
 - **Godot exits 0 on script errors**, and GUT exits 0 when it finds nothing to run (`Nothing was run`). The gate reads the output; a bare command does not tell you.
 - **A fresh clone has no `.godot/`**: without `--import` first, GUT's own classes are unknown.
 - **Input in headless mode**: the operating system sends no key or mouse event without a window, but a test can send its own: `Input.parse_input_event(event)`, `Input.action_press("right")` (then `action_release`) or GUT's `InputSender` reach `_input`, `_unhandled_input` and `Input.is_action_pressed` like a real press. Assert on state (a position, a score), never on timing; await frames with `await wait_frames(n)`.
-- **No picture in headless mode**: a screenshot there proves nothing. For a look: `godot --path . --write-movie frame.png --quit-after 3` with a display, then read the PNG.
+- **No picture in headless mode**: a screenshot there proves nothing. For a look: `shot.sh` (above).
 - **A script error pauses a windowed game** at the debugger prompt: close it by hand; the gate's headless runs always end.

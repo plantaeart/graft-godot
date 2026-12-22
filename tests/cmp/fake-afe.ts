@@ -13,9 +13,10 @@ export function text(key: string, values: Record<string, unknown> = {}): string 
 		.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? ''));
 }
 
-export function fakeAfe(options: { folders?: Record<string, string>; labels?: Record<string, string>; chatId?: string; fail?: { status?: number }; request?: () => Promise<void>; noConfirm?: boolean } = {}) {
+export function fakeAfe(options: { folders?: Record<string, string>; labels?: Record<string, string>; chatId?: string; fail?: { status?: number }; request?: () => Promise<void>; noConfirm?: boolean; cancel?: boolean } = {}) {
 	const sent: { text: string; note?: string }[] = [];
 	const asked: { text: string; note?: string }[] = [];
+	const badges: unknown[] = [];
 	const fail = options.fail ?? {};
 	const afe = {
 		send: (message: string, opts?: { note?: string }) => void sent.push({ text: message, note: opts?.note }),
@@ -24,7 +25,7 @@ export function fakeAfe(options: { folders?: Record<string, string>; labels?: Re
 			: {
 					confirmSend: async (message: string, opts?: { note?: string }) => {
 						asked.push({ text: message, note: opts?.note });
-						return { sent: true, chatId: 'c1' };
+						return options.cancel ? { sent: false } : { sent: true, chatId: 'c1' };
 					}
 				}),
 		fileUrl: (p: string) => p,
@@ -33,7 +34,9 @@ export function fakeAfe(options: { folders?: Record<string, string>; labels?: Re
 		toast: () => {},
 		t: text,
 		locale: () => 'en',
+		mascot: () => ({ reaction: null }),
+		badge: (b: unknown) => void badges.push(b),
 		files: { ...filesOver(options.folders ?? {}, options.labels, fail), ...(options.request ? { request: options.request } : {}) }
 	};
-	return { afe: afe as never, sent, asked, fail };
+	return { afe: afe as never, sent, asked, badges, fail };
 }

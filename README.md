@@ -7,13 +7,14 @@ Build Godot games with an agent, from the idea to the release. This folder is a 
 - **No server to run**: everything uses the `godot` command line and scripts. No editor has to be open and no MCP server is needed; you open Godot to play the game.
 - **Assets as code**: pixel-art sprites, tilesets, frame animations, 3D models from primitives, sound effects and music loops are written as specs and rendered by `just art`, free and deterministic (same spec, same bytes).
 - **Playtests without a window**: `just play` runs a scripted session of the game (key and action input, waits, checks of node state) headless.
-- **See the assets in AFE**: a Games page, a Dev chat tool and a chip show every sprite, tile, sound, music and 3D model of your games, how each was made and one-click requests to the assistant.
+- **See the assets in AFE**: a Games page and a Dev chat tool show every sprite, tile, sound, music and 3D model of your games and how each was made; select one or several to regenerate, tweak or use them, and the tool's tab counts the outdated ones.
+- **The assistant sees the game**: `just shot <game> [scene]` renders a scene to a PNG, in a virtual display when there is one, so the assistant checks what it changed.
 
 The first focus is 2D pixel art; 3D models are low-poly props and blockouts.
 
 ## Requirements
 
-A recent Godot on the `PATH` (observed on 4.8; the game targets the version of the Godot that scaffolds it), Node 22.18 or newer, [just](https://github.com/casey/just), [uv](https://docs.astral.sh/uv/) (`uvx`, for the lint step), git, `unzip`, `curl`, Python 3 with Pillow and NumPy (sprites and tiles), `ffmpeg` (OGG output). `just setup` tells what is missing and installs the pinned asset tools (three.js, glTF-Transform, jsfxr) into the git-ignored `.cache/`. With Nix and direnv: `direnv allow` gives node and just.
+A recent Godot on the `PATH` (observed on 4.8; the game targets the version of the Godot that scaffolds it), Node 22.18 or newer, [just](https://github.com/casey/just), [uv](https://docs.astral.sh/uv/) (`uvx`, for the lint step), git, `unzip`, `curl`, Python 3 with Pillow and NumPy (sprites and tiles), `ffmpeg` (OGG output), and on Linux `xvfb-run` (optional: `just shot` then draws without opening a window). `just setup` tells what is missing and installs the pinned asset tools (three.js, glTF-Transform, jsfxr) into the git-ignored `.cache/`. With Nix and direnv: `direnv allow` gives node and just.
 
 ## Quick start
 

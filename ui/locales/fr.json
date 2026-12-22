@@ -40,22 +40,33 @@
 			"note": {
 				"asset": "Ressource : {path}",
 				"folder": "Dossier : {folder}",
-				"spec": "Spécification source : {path}"
+				"spec": "Spécification source : {path}",
+				"more": "Et {count} de plus, nommées dans le message."
 			},
 			"thisGame": "ce jeu",
 			"asset": {
 				"invalid": "Ce bloc a besoin d’un chemin de fichier, comme assets/audio/sfx/coin.wav.",
 				"missing": "Le fichier {path} n’existe pas."
 			},
-			"chip": {
-				"summary": "{count, plural, one {# ressource} other {# ressources}} dans le jeu",
-				"allFresh": "Toutes les ressources sont à jour avec leur spécification source.",
-				"staleTitle": "{count, plural, one {# ressource à régénérer : sa spécification source est plus récente.} other {# ressources à régénérer : leurs spécifications sources sont plus récentes.}}",
-				"none": "Pas encore de ressources de jeu."
-			},
 			"addFolder": "Ajouter un dossier de jeu",
 			"addHint": "Pour ajouter un jeu : page Grafts, menu ⋮ de ce Graft, Dossiers…, puis choisissez le dossier du jeu (celui qui contient project.godot).",
-			"noProject": "Aucun projet Godot dans {folders}. Un dossier de jeu a un fichier project.godot à sa racine."
+			"noProject": "Aucun projet Godot dans {folders}. Un dossier de jeu a un fichier project.godot à sa racine.",
+			"many": {
+				"regenerate": "Régénère ces {count} ressources du jeu {game} à partir de leurs spécifications sources (les effets sonores avec une nouvelle graine), avec la compétence afe-godot-art, puis réimporte-les : {names}.",
+				"tweak": "Je veux modifier ces {count} ressources du jeu {game} : {names}. Utilise la compétence afe-godot-art et demande-moi ce qu’il faut changer.",
+				"use": "Utilise ces {count} ressources du jeu {game} dans une scène : {names}. La compétence afe-godot-art explique comment les importer."
+			},
+			"select": {
+				"one": "Sélectionner {name}",
+				"all": "Tout sélectionner",
+				"outdated": "Régénérer les obsolètes ({count})",
+				"count": "Sélection : {count}",
+				"bar": "Ressources sélectionnées",
+				"regenerate": "Régénérer ({count})",
+				"tweak": "Modifier…",
+				"use": "Utiliser dans une scène",
+				"clear": "Effacer"
+			}
 		},
 		"error": {
 			"403": "AFE ne peut pas lire cet endroit : il est en dehors du dossier accordé.",

@@ -40,22 +40,33 @@
 			"note": {
 				"asset": "Asset: {path}",
 				"folder": "Folder: {folder}",
-				"spec": "Source spec: {path}"
+				"spec": "Source spec: {path}",
+				"more": "And {count} more, named in the message."
 			},
 			"thisGame": "this game",
 			"asset": {
 				"invalid": "This block needs a file path, such as assets/audio/sfx/coin.wav.",
 				"missing": "The file {path} is not there."
 			},
-			"chip": {
-				"summary": "{count, plural, one {# asset} other {# assets}} in the game",
-				"allFresh": "Every asset is up to date with its source spec.",
-				"staleTitle": "{count, plural, one {# asset needs regenerating: its source spec is newer.} other {# assets need regenerating: their source specs are newer.}}",
-				"none": "No game assets yet."
-			},
 			"addFolder": "Add games folder",
 			"addHint": "To add a game: Grafts page, ⋮ menu of this Graft, Folders…, then pick the folder of the game (the one with project.godot).",
-			"noProject": "No Godot project in {folders}. A game folder has a project.godot file at its root."
+			"noProject": "No Godot project in {folders}. A game folder has a project.godot file at its root.",
+			"many": {
+				"regenerate": "Regenerate these {count} assets of the game {game} from their source specs (sound effects with a new seed), using the afe-godot-art skill, then import them again: {names}.",
+				"tweak": "I want to change these {count} assets of the game {game}: {names}. Use the afe-godot-art skill and ask me what to change.",
+				"use": "Use these {count} assets of the game {game} in a scene: {names}. The afe-godot-art skill tells how to import them."
+			},
+			"select": {
+				"one": "Select {name}",
+				"all": "Select all",
+				"outdated": "Regenerate outdated ({count})",
+				"count": "{count} selected",
+				"bar": "Selected assets",
+				"regenerate": "Regenerate ({count})",
+				"tweak": "Tweak…",
+				"use": "Use in a scene",
+				"clear": "Clear"
+			}
 		},
 		"error": {
 			"403": "AFE may not read this place: it is outside the granted folder.",
