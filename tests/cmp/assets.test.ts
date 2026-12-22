@@ -36,10 +36,9 @@ test('T-GODOT-ASSETS-CMP-002 several games get a picker; an empty game, no folde
 	write(games, { 'empty/project.godot': 'x' });
 	const { afe } = fakeAfe({ folders: { g1: games } });
 	render(GamesPage, { props: { afe } });
-	await screen.findByRole('heading', { name: 'empty' });
 	expect(await screen.findByText(/No assets in empty yet/)).toBeTruthy();
 	await u.selectOptions(screen.getByRole('combobox', { name: 'Game' }), 'g1:jump');
-	await screen.findByRole('heading', { name: 'jump' });
+	expect(await screen.findByText('5 assets')).toBeTruthy();
 });
 
 test('T-GODOT-ASSETS-CMP-003 with no granted folder the page explains where to grant one', async () => {
@@ -240,7 +239,7 @@ test('T-GODOT-ASSETS-CMP-012 with an AFE that can ask for a folder, Add games fo
 	await u.click(screen.getByRole('button', { name: 'Add games folder' }));
 	await waitFor(() => expect(asked).toBe(1));
 	await u.selectOptions(await screen.findByRole('combobox', { name: 'Game' }), 'g2:dash');
-	await screen.findByRole('heading', { name: 'dash' });
+	await waitFor(() => expect(screen.getByRole('article', { name: 'coin.wav' }).querySelector('audio')!.getAttribute('src')).toBe('/files/g2/dash/assets/audio/sfx/coin.wav'));
 });
 
 test('T-GODOT-ASSETS-CMP-013 with an AFE that cannot ask yet, the page says how to add a game and shows no button', async () => {

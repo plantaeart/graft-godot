@@ -1,13 +1,23 @@
 <script lang="ts">
 	// The assets of one game, by group, each with a preview. The one grid every placement of the module uses.
 	import { BaseAlert, BaseButton, BaseSpinner, type AfeContext } from '$afe';
+	import type { Snippet } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { ask } from '../../core/ask.ts';
 	import { manyMessage, type Action } from '../../core/prompts.ts';
 	import { countAssets, errorText, loadAssets, staleAssets, type Asset, type Loaded } from '../../core/assets.ts';
 	import AssetCard from './asset-card.svelte';
 
-	let { afe, root, folder, game, name }: { afe: AfeContext; root: string; folder: string; game: string; name: string } = $props();
+	// `picker` (several games) takes the place of the game's name in the header; `actions` come after the grid's own.
+	let {
+		afe,
+		root,
+		folder,
+		game,
+		name,
+		picker,
+		actions
+	}: { afe: AfeContext; root: string; folder: string; game: string; name: string; picker?: Snippet; actions?: Snippet } = $props();
 
 	let loaded = $state<Loaded | null>(null);
 	let failure = $state('');
@@ -55,10 +65,22 @@
 
 <div class="grid-wrap">
 	<div class="head">
-		<h3>{name}</h3>
-		{#if loaded}<span class="muted">{afe.t('godot.assets.count', { count: countAssets(loaded) })}</span>{/if}
-		<span class="grow"></span>
-		<BaseButton variant="ghost" size="sm" icon="refresh-cw" label={afe.t('godot.assets.refresh')} onclick={load} />
+		<div class="game">
+			{#if picker}{@render picker()}{:else}<h3>{name}</h3>{/if}
+			{#if loaded}<span class="muted">{afe.t('godot.assets.count', { count: countAssets(loaded) })}</span>{/if}
+		</div>
+		<div class="tools">
+			{#if stale.length}
+				<BaseButton size="sm" onclick={regenerateStale}>
+					{afe.t('godot.assets.select.outdated', { count: stale.length })}
+				</BaseButton>
+			{/if}
+			{#if picked.length < all.length}
+				<BaseButton size="sm" onclick={() => choose(all)}>{afe.t('godot.assets.select.all')}</BaseButton>
+			{/if}
+			{@render actions?.()}
+			<BaseButton variant="ghost" size="sm" icon="refresh-cw" label={afe.t('godot.assets.refresh')} onclick={load} />
+		</div>
 	</div>
 	{#if failure}
 		<BaseAlert tone="danger">{failure}</BaseAlert>
@@ -66,18 +88,6 @@
 		<p class="muted"><BaseSpinner /> {afe.t('godot.assets.loading')}</p>
 	{:else}
 		{#if loaded.truncated}<BaseAlert tone="info">{afe.t('godot.assets.truncated')}</BaseAlert>{/if}
-		{#if all.length}
-			<div class="tools">
-				{#if stale.length}
-					<BaseButton size="sm" icon="refresh-cw" onclick={regenerateStale}>
-						{afe.t('godot.assets.select.outdated', { count: stale.length })}
-					</BaseButton>
-				{/if}
-				{#if picked.length < all.length}
-					<BaseButton size="sm" variant="ghost" onclick={() => choose(all)}>{afe.t('godot.assets.select.all')}</BaseButton>
-				{/if}
-			</div>
-		{/if}
 		{#if picked.length}
 			<div class="tools selection" role="group" aria-label={afe.t('godot.assets.select.bar')}>
 				<span role="status">{afe.t('godot.assets.select.count', { count: picked.length })}</span>
@@ -117,25 +127,30 @@
 	.grid-wrap {
 		display: flex;
 		flex-direction: column;
-		gap: 1rem;
+		gap: var(--afe-space-5);
 	}
-	.head {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-	}
+	.head,
+	.game,
 	.tools {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.5rem;
+		gap: var(--afe-space-2);
+	}
+	.head {
+		justify-content: space-between;
+	}
+	.game {
+		column-gap: var(--afe-space-3);
+		min-width: 0;
+		overflow-wrap: anywhere;
 	}
 	/* The actions stay in reach while a long grid scrolls. */
 	.selection {
 		position: sticky;
 		top: 0;
 		z-index: 1;
-		padding: 0.5rem 0.75rem;
+		padding: var(--afe-space-2) var(--afe-space-3);
 		background: var(--afe-surface-2);
 		border: 1px solid var(--afe-border);
 		border-radius: var(--afe-radius);
@@ -155,11 +170,11 @@
 	section {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: var(--afe-space-3);
 	}
 	.cards {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
-		gap: 1rem;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+		gap: var(--afe-space-4);
 	}
 </style>
