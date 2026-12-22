@@ -4,6 +4,13 @@ All notable changes to this Graft. Versions are git tags (`v1.2.3`), newest sect
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-22
+
+- On the Game assets page, in the Dev chat tool and in replies, each asset is one card: its preview, name, outdated badge, checkbox, How it was made and ⋮ menu are all inside it, and a selected card is outlined. Nothing runs into the next card any more, in English or French.
+- One header for the page: the game (or the list to pick it) and the number of assets on the left; Regenerate outdated, Select all, Add games folder and Refresh on the right. It wraps on a narrow screen, and everything lines up with the page title.
+- Repaired: the Game assets page had two scrollbars; only the assets scroll now. On a phone, the bar of the selected assets stays in view while you scroll.
+- With no games folder yet, only the Choose the games folder button shows, no longer two buttons that do the same.
+
 ## [0.5.1] - 2026-12-22
 
 - Repaired: one games folder that was moved or deleted no longer hides the whole Game assets page: it is named, the other games still show, and a folder can still be added.
