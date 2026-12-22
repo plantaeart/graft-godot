@@ -4,6 +4,9 @@ All notable changes to this Graft. Versions are git tags (`v1.2.3`), newest sect
 
 ## [Unreleased]
 
+- The Game assets page always shows the list of games, even with one game, and a game you granted directly goes by its folder's name instead of "Games" (AFE versions that give that name; older ones still show the label). Two games of the same name say where they are.
+- After Add games folder, the new game is shown; when you add nothing, the game you were looking at stays.
+
 ## [0.7.0] - 2026-12-22
 
 - After editing the specs of your assets, one command makes again what changed: `just art --outdated <game>`. It uses no assistant and no credits, says in one line what happened to each asset, and `--dry-run` only shows what it would do.
