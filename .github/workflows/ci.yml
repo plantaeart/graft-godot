@@ -54,6 +54,8 @@ jobs:
         run: npm install --ignore-scripts --no-audit --no-fund
 
       - name: Self tests
+        env:
+          SPEC_TYPESCRIPT: ${{ github.workspace }}/node_modules/typescript
         run: bash scripts/selftest.sh
 
       # The pure helpers of the Game assets modules; the component tests need an AFE checkout (see CONTRIBUTING).
