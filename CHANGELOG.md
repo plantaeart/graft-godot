@@ -4,6 +4,8 @@ All notable changes to this Graft. Versions are git tags (`v1.2.3`), newest sect
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-22
+
 - After editing the specs of your assets, one command makes again what changed: `just art --outdated <game>`. It uses no assistant and no credits, says in one line what happened to each asset, and `--dry-run` only shows what it would do.
 - A sprite, sound or model you retouched by hand is never overwritten by it: it is named, with the command to make it again if you want to.
 - An asset is outdated when the content of its spec changed, no longer when a date did: copying or cloning a game flags nothing any more. Each `just art` run notes what it made in `assets/source/art.lock`; commit that file. In a game made before this version, run the command once to write it; until then the page still goes by dates.
