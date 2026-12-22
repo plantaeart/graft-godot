@@ -1,4 +1,4 @@
-// A fake `afe` context: folders on disk through `filesOver`, English texts from the real locale file (a missing key fails a test), spies for send.
+// A fake `afe` context: folders on disk through `filesOver`, English texts from the real locale file (a missing key fails a test), spies for send (`sent`) and confirmSend (`asked`; `noConfirm` makes an AFE that has none).
 import { filesOver } from '../support/game.ts';
 import en from '../../ui/locales/en.json';
 
@@ -13,11 +13,20 @@ export function text(key: string, values: Record<string, unknown> = {}): string 
 		.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? ''));
 }
 
-export function fakeAfe(options: { folders?: Record<string, string>; labels?: Record<string, string>; chatId?: string; fail?: { status?: number }; request?: () => Promise<void> } = {}) {
+export function fakeAfe(options: { folders?: Record<string, string>; labels?: Record<string, string>; chatId?: string; fail?: { status?: number }; request?: () => Promise<void>; noConfirm?: boolean } = {}) {
 	const sent: { text: string; note?: string }[] = [];
+	const asked: { text: string; note?: string }[] = [];
 	const fail = options.fail ?? {};
 	const afe = {
 		send: (message: string, opts?: { note?: string }) => void sent.push({ text: message, note: opts?.note }),
+		...(options.noConfirm
+			? {}
+			: {
+					confirmSend: async (message: string, opts?: { note?: string }) => {
+						asked.push({ text: message, note: opts?.note });
+						return { sent: true, chatId: 'c1' };
+					}
+				}),
 		fileUrl: (p: string) => p,
 		outputs: async () => [],
 		chatId: () => options.chatId,
@@ -26,5 +35,5 @@ export function fakeAfe(options: { folders?: Record<string, string>; labels?: Re
 		locale: () => 'en',
 		files: { ...filesOver(options.folders ?? {}, options.labels, fail), ...(options.request ? { request: options.request } : {}) }
 	};
-	return { afe: afe as never, sent, fail };
+	return { afe: afe as never, sent, asked, fail };
 }

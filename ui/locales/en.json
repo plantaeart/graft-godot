@@ -7,10 +7,12 @@
 			"loading": "Loading the assets…",
 			"count": "{count, plural, one {# asset} other {# assets}}",
 			"truncated": "Only the first assets of each folder are shown.",
-			"stale": "needs regenerating",
+			"stale": "source spec is newer",
 			"noAssets": "No assets in {game} yet. Ask the assistant to make a sprite, a sound or a model.",
 			"noGames": "No Godot game found in {folder}. A game is a folder with a project.godot file.",
 			"noGrant": "No games folder yet. Open the Grafts page, use the ⋮ menu of this Graft, choose Folders… and grant the folder that holds your games (read only is enough).",
+			"noGrantAsk": "No games folder yet. Choose the folder that holds your games (read only is enough).",
+			"chooseFolder": "Choose the games folder",
 			"noChat": "This chat has no game folder to show yet.",
 			"groups": {
 				"sprites": "Sprites",
