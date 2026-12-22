@@ -14,9 +14,13 @@
 		{ value: 'use', name: afe.t('godot.assets.actions.use') }
 	]);
 
+	// AFE versions with `confirmSend` show the message and the chat to send it to first; older ones send at once.
+	const confirmSend = $derived((afe as { confirmSend?: AfeContext['confirmSend'] }).confirmSend);
+
 	function act(action: string) {
 		const { text, note } = actionMessage(afe.t, action as Action, asset, game, folder);
-		void afe.send(text, { note });
+		if (confirmSend) void confirmSend.call(afe, text, { note });
+		else void afe.send(text, { note });
 	}
 
 	// The spec is read when the section is first opened, never written.

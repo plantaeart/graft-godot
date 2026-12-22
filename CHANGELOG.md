@@ -4,6 +4,9 @@ All notable changes to this Graft. Versions are git tags (`v1.2.3`), newest sect
 
 ## [Unreleased]
 
+- An asset action (Regenerate, Tweak, Use) asks first: AFE shows the message and the chat to send it to, and sends only on Send (AFE versions with `afe.confirmSend`; older ones send at once).
+- With no games folder yet, the Games page has one Choose the games folder button, and the badge on an asset says its source spec is newer instead of "needs regenerating".
+
 ## [0.3.0] - 2026-12-21
 
 - The Games page has an Add games folder button (AFE versions that let a module ask for a folder; older ones show how to add one in the Graft's Folders… dialog), and names a granted folder that holds no `project.godot`.

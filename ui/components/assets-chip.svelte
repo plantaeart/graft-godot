@@ -26,9 +26,13 @@
 	}
 	$effect(() => void load());
 
+	// AFE versions with `confirmSend` show the message and the chat to send it to first; older ones send at once.
+	const confirmSend = $derived((afe as { confirmSend?: AfeContext['confirmSend'] }).confirmSend);
+
 	function regenerate({ asset, game }: { asset: Asset; game: string }) {
 		const { text, note } = actionMessage(afe.t, 'regenerate', asset, game, '');
-		void afe.send(text, { note });
+		if (confirmSend) void confirmSend.call(afe, text, { note });
+		else void afe.send(text, { note });
 	}
 </script>
 

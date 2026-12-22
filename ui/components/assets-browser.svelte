@@ -66,7 +66,14 @@
 	{:else if games === null}
 		<p class="muted"><BaseSpinner /> {afe.t('godot.assets.loading')}</p>
 	{:else if noRoot}
-		<BaseAlert tone="info">{afe.t(source === 'chat' ? 'godot.assets.noChat' : 'godot.assets.noGrant')}</BaseAlert>
+		<BaseAlert tone="info">
+			{afe.t(source === 'chat' ? 'godot.assets.noChat' : request ? 'godot.assets.noGrantAsk' : 'godot.assets.noGrant')}
+		</BaseAlert>
+		{#if source === 'granted' && request}
+			<div class="add">
+				<BaseButton icon="folder-open" onclick={() => void addFolder()}>{afe.t('godot.assets.chooseFolder')}</BaseButton>
+			</div>
+		{/if}
 	{:else if games.length === 0}
 		<BaseAlert tone="info">{afe.t('godot.assets.noGames', { folder: searched })}</BaseAlert>
 	{:else}

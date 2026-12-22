@@ -25,8 +25,8 @@ test('T-GODOT-ASSETS-CMP-001 the Games page lists the assets of a game by group,
 	expect(src(within(group('Models')).getByRole('img', { name: 'crate.glb' }))).toBe('/files/g1/jump/assets/models/crate.glb');
 	// Imports and other files are not assets; only the sheet whose spec is newer is flagged.
 	expect(screen.queryByText(/\.import/)).toBeNull();
-	expect(screen.getAllByText('needs regenerating')).toHaveLength(1);
-	expect(within(screen.getByRole('article', { name: 'hero_idle.png' })).getByText('needs regenerating')).toBeTruthy();
+	expect(screen.getAllByText('source spec is newer')).toHaveLength(1);
+	expect(within(screen.getByRole('article', { name: 'hero_idle.png' })).getByText('source spec is newer')).toBeTruthy();
 });
 
 test('T-GODOT-ASSETS-CMP-002 several games get a picker; an empty game, no folder granted and a folder with no game each say so', async () => {
@@ -64,7 +64,7 @@ test('T-GODOT-ASSETS-CMP-005 a refused or failing folder shows a readable messag
 	}
 });
 
-test('T-GODOT-ASSETS-CMP-006 an action sends a clean sentence naming the skill, the game and the asset, with the paths in the note', async () => {
+test('T-GODOT-ASSETS-CMP-006 an action asks to send a clean sentence naming the skill, the game and the asset, with the paths in the note; nothing is sent before the user confirms', async () => {
 	const u = userEvent.setup();
 	const games = tempRoot();
 	makeGame(games);
@@ -73,7 +73,8 @@ test('T-GODOT-ASSETS-CMP-006 an action sends a clean sentence naming the skill, 
 	const coin = await screen.findByRole('article', { name: 'coin.wav' });
 	await u.click(within(coin).getByRole('button', { name: 'Actions for coin.wav' }));
 	await u.click(within(coin).getByRole('menuitem', { name: 'Regenerate with a new seed' }));
-	expect(fake.sent).toEqual([
+	expect(fake.sent).toEqual([]);
+	expect(fake.asked).toEqual([
 		{
 			text: 'Regenerate the coin.wav sound effect of the game jump with a new seed, using the afe-godot-art skill, then import it again.',
 			note: 'Asset: jump/assets/audio/sfx/coin.wav\nFolder: Games\nSource spec: jump/assets/source/coin.sfx.json'
@@ -84,7 +85,19 @@ test('T-GODOT-ASSETS-CMP-006 an action sends a clean sentence naming the skill, 
 	await u.click(within(tile).getByRole('button', { name: 'Actions for ground.png' }));
 	expect(within(tile).queryByRole('menuitem', { name: /Regenerate/ })).toBeNull();
 	await u.click(within(tile).getByRole('menuitem', { name: 'Use it in a scene' }));
-	expect(fake.sent[1].text).toMatch(/Use the ground.png asset of the game jump in a scene.*afe-godot-art/);
+	expect(fake.asked[1].text).toMatch(/Use the ground.png asset of the game jump in a scene.*afe-godot-art/);
+});
+
+test('T-GODOT-ASSETS-CMP-015 an AFE without confirmSend still sends the action at once', async () => {
+	const u = userEvent.setup();
+	const games = tempRoot();
+	makeGame(games);
+	const fake = fakeAfe({ folders: { g1: games }, labels: { g1: 'Games' }, noConfirm: true });
+	render(GamesPage, { props: { afe: fake.afe } });
+	const coin = await screen.findByRole('article', { name: 'coin.wav' });
+	await u.click(within(coin).getByRole('button', { name: 'Actions for coin.wav' }));
+	await u.click(within(coin).getByRole('menuitem', { name: 'Use it in a scene' }));
+	expect(fake.sent).toHaveLength(1);
 });
 
 test('T-GODOT-ASSETS-CMP-007 the source spec is read only when opened and shown as text', async () => {
@@ -142,7 +155,7 @@ test('T-GODOT-ASSETS-CMP-010 the chat info shows the count and warns about an ou
 	expect(await screen.findByText('5 assets in the game')).toBeTruthy();
 	expect(screen.getByText('1 asset needs regenerating: its source spec is newer.')).toBeTruthy();
 	await u.click(screen.getByRole('button', { name: 'Regenerate: hero_idle.png' }));
-	expect(fake.sent[0].text).toBe('Regenerate the hero_idle.png asset of the game jump from its source spec, using the afe-godot-art skill, then import it again.');
+	expect(fake.asked[0].text).toBe('Regenerate the hero_idle.png asset of the game jump from its source spec, using the afe-godot-art skill, then import it again.');
 });
 
 test('T-GODOT-ASSETS-CMP-011 the chat info with up-to-date assets and with no game', async () => {
@@ -185,6 +198,23 @@ test('T-GODOT-ASSETS-CMP-013 with an AFE that cannot ask yet, the page says how 
 	await screen.findByRole('heading', { name: 'jump' });
 	expect(screen.getByText(/To add a game: Grafts page.*Folders….*project\.godot/)).toBeTruthy();
 	expect(screen.queryByRole('button', { name: 'Add games folder' })).toBeNull();
+});
+
+test('T-GODOT-ASSETS-CMP-016 with no granted folder and an AFE that can ask, one button chooses the games folder and the game then shows', async () => {
+	const u = userEvent.setup();
+	const folders: Record<string, string> = {};
+	const { afe } = fakeAfe({
+		folders,
+		request: async () => {
+			const games = tempRoot();
+			makeGame(games, 'jump');
+			folders.g1 = games;
+		}
+	});
+	render(GamesPage, { props: { afe } });
+	expect((await screen.findByText(/No games folder yet/)).textContent).not.toMatch(/Grafts page/);
+	await u.click(screen.getByRole('button', { name: 'Choose the games folder' }));
+	await screen.findByRole('heading', { name: 'jump' });
 });
 
 test('T-GODOT-ASSETS-CMP-014 a granted folder that holds no game is named next to the games that were found', async () => {
