@@ -16,7 +16,8 @@
 			let count = 0;
 			try {
 				const list = (path: string) => afe.files.list('chat', path);
-				for (const game of (await findGames(list)).games) count += staleAssets(await loadAssets(list, game)).length;
+				const read = (path: string) => afe.files.read('chat', path);
+				for (const game of (await findGames(list)).games) count += staleAssets(await loadAssets(list, game, read)).length;
 			} catch {
 				// A folder that cannot be read has no number; the opened tool says why.
 				count = 0;

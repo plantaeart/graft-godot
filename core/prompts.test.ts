@@ -21,6 +21,17 @@ test('actions send a clean sentence naming the skill, and the paths in the note'
 	assert.equal(actionMessage(t, 'use', tile, 'g', 'Games').note, 'Asset: g/assets/tiles/a.png\nFolder: Games');
 });
 
+test('outdated assets are rebuilt from their specs with the command first, never with a new seed', () => {
+	const one = manyMessage(t, 'outdated', [sfx], 'g', 'Games');
+	const many = manyMessage(t, 'outdated', [sfx, tile], 'g', 'Games');
+	for (const { text } of [one, many]) {
+		assert.match(text, /first run `just art --outdated` on the game \(afe-godot-art skill\), ask me about anything it leaves alone/);
+		assert.doesNotMatch(text, /seed/);
+	}
+	assert.match(many.text, /: coin\.wav, a\.png\.$/);
+	assert.match(many.note, /coin\.wav <- g\/assets\/source\/coin\.sfx\.json/);
+});
+
 test('the English and French catalogues have the same keys and the same arguments', () => {
 	const flat = (o: object, p = ''): Record<string, string> =>
 		Object.entries(o).reduce((acc, [k, v]) => (typeof v === 'string' ? { ...acc, [p + k]: v } : { ...acc, ...flat(v, `${p}${k}.`) }), {});

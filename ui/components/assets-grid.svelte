@@ -28,7 +28,7 @@
 		const mine = ++seq;
 		loading = true;
 		try {
-			const result = await loadAssets((path) => afe.files.list(root, path), game);
+			const result = await loadAssets((path) => afe.files.list(root, path), game, (path) => afe.files.read(root, path));
 			if (mine === seq) [loaded, failure] = [result, ''];
 		} catch (err) {
 			if (mine === seq) [loaded, failure] = [null, errorText(err, afe.t)];
@@ -53,7 +53,7 @@
 	}
 	function regenerateStale() {
 		choose(stale);
-		void act('regenerate', stale);
+		void act('outdated', stale);
 	}
 
 	$effect(() => {

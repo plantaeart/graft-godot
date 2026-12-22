@@ -2,7 +2,7 @@
 name: afe-godot-art
 description: Use when making or importing art or sound for a Godot 4 game - pixel-art sprites and frame animations, tilesets, low-poly 3D models with animation clips, sound effects and chiptune music loops written as code (no paid service, same input gives the same file).
 license: MIT
-compatibility: Needs python3 with Pillow and NumPy, node (sfx and 3D models; `just setup` installs jsfxr, three.js and glTF-Transform), ffmpeg for OGG output, and godot on the PATH.
+compatibility: Needs python3 with Pillow and NumPy, node (sfx, 3D models and the record of what was made; `just setup` installs jsfxr, three.js and glTF-Transform), ffmpeg for OGG output, and godot on the PATH.
 ---
 
 # Art and sound
@@ -16,6 +16,7 @@ Sprites, animations and sound are **written as code** by the agent: a spec file 
 | Low-poly 3D models and their animations     | `art.sh model`            | a JSON spec of primitives, materials and clips, to a `.glb` |
 | Sound effects                               | `art.sh sfx`              | sfxr presets (jsfxr), seeded                                |
 | Music loops                                 | `art.sh music`            | a JSON score rendered by a chiptune synth                   |
+| Every asset whose spec was edited           | `art.sh --outdated`       | makes them again from `assets/source/` (see Edited specs)   |
 | Run the game, read errors, import assets    | the `godot` command line  | skills `afe-godot-testing`, `afe-godot-verify`              |
 
 ## Sprites and animations (2D)
@@ -48,7 +49,21 @@ Sprites, animations and sound are **written as code** by the agent: a spec file 
 6. **Look at it in a running scene**: with a display, `godot --path <game> --write-movie frame.png --quit-after 3` and read the PNG. Art nobody looked at in a running scene is not done.
 7. **Specs**: an art spec states what a test can prove (frame count, size, animation list of a resource). The look is the user's call.
 
-Each `art.sh` run keeps its source in `assets/source/` (`<name>.json` sprite spec, `<name>.tileset.json`, `<name>.model.json`, `<name>.music.json` score, `<name>.sfx.json` preset and seed): commit them. `afe-godot-verify`'s `art` step fails when a spec no longer renders to its file, or a `.glb` has no mesh: after changing a spec, run `art.sh` again.
+Each `art.sh` run keeps its source in `assets/source/` (`<name>.json` sprite spec, `<name>.tileset.json`, `<name>.model.json`, `<name>.music.json` score, `<name>.sfx.json` preset and seed): commit them. `afe-godot-verify`'s `art` step fails when a spec no longer renders to its file, or a `.glb` has no mesh.
+
+## Edited specs
+
+**After editing anything in `assets/source/`, run `art.sh --outdated <game>`** (`just art --outdated <game>`), then import. It makes again, with no model involved, every asset whose spec changed or whose file is missing, and prints one line per asset that was not up to date. It compares contents with `assets/source/art.lock`, the record each `art.sh` run updates: dates mean nothing. Commit `art.lock` with the specs; never edit it by hand. `--dry-run` only says what would happen.
+
+| Line     | Means                                                                                                    | You                                                                 |
+| -------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `made`   | made again from its edited spec                                                                          | import, look at it                                                  |
+| `left`   | the file was changed by hand, or there is no record and it is not what the spec renders to; not touched | **ask the user**: keep the file, or run the command the line gives, which overwrites it. Never force it on your own |
+| `failed` | the spec is wrong; the others were still made                                                            | fix the spec, run it again                                          |
+| `old`    | a sheet the spec has no animation for                                                                    | check that nothing uses it, ask before deleting it                  |
+| `record` | `art.lock` is damaged (a merge conflict): nothing is recorded until it is repaired                       | take it back from git, or delete it and run the command again       |
+
+Exit 0: nothing is left to do; 1: something was left alone or failed (with `--dry-run`, also when something is to be made again); 2: usage. A sound effect is made with the preset and seed its spec says; for a new seed, run `art.sh sfx` with `--seed`.
 
 ## Tilesets
 

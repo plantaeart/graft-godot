@@ -5,7 +5,7 @@ Build Godot games with an agent, from the idea to the release. This folder is a 
 - **Spec-driven**: a game's `specs/` say what it does, and `just spec <game> check` proves that no spec claims what no test proves.
 - **Proven**: GUT tests (inputs included) and a deterministic gate (`just verify <game>`: import, scripts, art, lint, unit, scene, e2e) with no LLM in the loop.
 - **No server to run**: everything uses the `godot` command line and scripts. No editor has to be open and no MCP server is needed; you open Godot to play the game.
-- **Assets as code**: pixel-art sprites, tilesets, frame animations, 3D models from primitives, sound effects and music loops are written as specs and rendered by `just art`, free and deterministic (same spec, same bytes).
+- **Assets as code**: pixel-art sprites, tilesets, frame animations, 3D models from primitives, sound effects and music loops are written as specs and rendered by `just art`, free and deterministic (same spec, same bytes). Edit a spec and `just art --outdated <game>` makes again what changed, and only that; a file you retouched by hand is named, never overwritten.
 - **Playtests without a window**: `just play` runs a scripted session of the game (key and action input, waits, checks of node state) headless.
 - **See the assets in AFE**: a Games page and a Dev chat tool show every sprite, tile, sound, music and 3D model of your games and how each was made; select one or several to regenerate, tweak or use them, and the tool's tab counts the outdated ones.
 - **The assistant sees the game**: `just shot <game> [scene]` renders a scene to a PNG, in a virtual display when there is one, so the assistant checks what it changed.
@@ -62,5 +62,6 @@ The games live outside this repo, each in its own folder and git repository.
 | `just verify <game>`                     | the gate (`--no-e2e` for a fast loop)                                             |
 | `just play <game> <script.json>`         | a scripted headless session: inputs, waits, checks of node state                  |
 | `just art sprite\|tileset\|model\|sfx\|music <game> ...` | sprites, tilesets, 3D models, sound effects and music, written as code |
+| `just art --outdated <game> [--dry-run]` | makes again every asset whose spec in `assets/source/` was edited or whose file is missing, by content and not by date (`assets/source/art.lock`, to commit, holds the record) |
 | `just selftest`                          | this Graft's own tests (the art tools, the playtest, the gate)                    |
 | `just version <game> <level>`            | bumps a game's version and releases its changelog                                 |

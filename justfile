@@ -72,7 +72,7 @@ test project *args:
 version project level:
     @bash '{{justfile_directory()}}/.agents/skills/afe-godot-version/scripts/bump.sh' '{{level}}' '{{project}}'
 
-# Art and sound of a game, written as code: `just art sprite|tileset|model|sfx|music <game> ...` (sprite sheets and tilesets from character grid specs, 3D models from primitives, sfxr sound effects, chiptune loops; formats in the afe-godot-art skill)
+# Art and sound of a game, written as code: `just art sprite|tileset|model|sfx|music <game> ...` (sprite sheets and tilesets from character grid specs, 3D models from primitives, sfxr sound effects, chiptune loops; formats in the afe-godot-art skill). `just art --outdated <game> [--dry-run]` makes again what an edited spec made, never a file changed by hand
 [no-cd]
 [positional-arguments]
 art *args:

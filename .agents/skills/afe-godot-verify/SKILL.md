@@ -17,7 +17,7 @@ bash <this skill>/scripts/verify.sh [game-folder] [--no-e2e] [--only step,step] 
 | --------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | `import`  | `godot --headless --import`: imports every asset, rebuilds `.godot/` (the build)             | Godot prints a script or engine error                   |
 | `scripts` | `check_scripts.gd` loads and reloads every script outside `addons/`                          | a script has a parse or type error                      |
-| `art`     | `--check` (skill `afe-godot-art`) on every sprite, tileset and 3D model spec in `assets/source/`, then every `.glb` imports with a mesh | a spec changed without its output, an output is missing, or a model has no mesh |
+| `art`     | `--check` (skill `afe-godot-art`) on every sprite, tileset and 3D model spec in `assets/source/`, then every `.glb` imports with a mesh | a spec changed without its output (`art.sh --outdated` makes it again), an output is missing, or a model has no mesh |
 | `lint`    | `gdlint` and `gdformat --check` (gdtoolkit, through `uvx`) on every script outside `addons/` | a rule is broken, or a file is not formatted            |
 | `unit`    | GUT on `test/unit`                                                                           | a test fails, or the folder runs nothing                |
 | `scene`   | GUT on `test/scene`                                                                          | same                                                    |

@@ -2,9 +2,9 @@
 import type { Asset } from './assets.ts';
 
 export type T = (key: string, values?: Record<string, unknown>) => string;
-export type Action = 'regenerate' | 'tweak' | 'use';
+export type Action = 'regenerate' | 'outdated' | 'tweak' | 'use';
 
-/** A sound effect is regenerated with a new seed (its spec is a preset and a seed); the rest from its spec. */
+/** A sound effect is regenerated with a new seed (its spec is a preset and a seed); the rest from its spec. An outdated one is always made from its edited spec (`outdated`). */
 export const regenerateKey = (asset: Asset) => (asset.group === 'sfx' ? 'reseed' : 'regenerate');
 
 /** AFE refuses a longer note (`afe.send`, `afe.confirmSend`). */

@@ -60,8 +60,8 @@ modules:
     label: { en: Game assets, fr: Ressources du jeu }
     icon: box
     description:
-      en: In a Dev chat, the assets of its game in the Toolbox, with the number of outdated ones (source spec newer than its output) on the tab
-      fr: Dans une conversation Dev, les ressources de son jeu dans la boîte à outils, avec le nombre de ressources obsolètes (spécification source plus récente que son résultat) sur l’onglet
+      en: In a Dev chat, the assets of its game in the Toolbox, with the number of outdated ones (source spec changed since) on the tab
+      fr: Dans une conversation Dev, les ressources de son jeu dans la boîte à outils, avec le nombre de ressources obsolètes (spécification source modifiée depuis) sur l’onglet
     toolbar: assets-tool # the same grid for the open chat's game
     toolbar-badge: assets-badge # runs out of sight: the number of outdated assets on the tool's tab
     chats: [dev]

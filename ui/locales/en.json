@@ -7,7 +7,7 @@
 			"loading": "Loading the assets…",
 			"count": "{count, plural, one {# asset} other {# assets}}",
 			"truncated": "Only the first assets of each folder are shown.",
-			"stale": "source spec is newer",
+			"stale": "source spec changed",
 			"noAssets": "No assets in {game} yet. Ask the assistant to make a sprite, a sound or a model.",
 			"noGames": "No Godot game found in {folder}. A game is a folder with a project.godot file.",
 			"noGrant": "No games folder yet. Open the Grafts page, use the ⋮ menu of this Graft, choose Folders… and grant the folder that holds your games (read only is enough).",
@@ -35,6 +35,7 @@
 			"prompt": {
 				"regenerate": "Regenerate the {name} asset of the game {game} from its source spec, using the afe-godot-art skill, then import it again.",
 				"reseed": "Regenerate the {name} sound effect of the game {game} with a new seed, using the afe-godot-art skill, then import it again.",
+				"outdated": "Make the outdated {name} asset of the game {game} again from its edited source spec: first run `just art --outdated` on the game (afe-godot-art skill), ask me about anything it leaves alone, then import it again.",
 				"tweak": "I want to change the {name} asset of the game {game}. Use the afe-godot-art skill and ask me what to change.",
 				"use": "Use the {name} asset of the game {game} in a scene. The afe-godot-art skill tells how to import it."
 			},
@@ -54,6 +55,7 @@
 			"noProject": "No Godot project in {folders}. A game folder has a project.godot file at its root.",
 			"many": {
 				"regenerate": "Regenerate these {count} assets of the game {game} from their source specs (sound effects with a new seed), using the afe-godot-art skill, then import them again: {names}.",
+				"outdated": "Make these {count} outdated assets of the game {game} again from their edited source specs: first run `just art --outdated` on the game (afe-godot-art skill), ask me about anything it leaves alone, then import them again: {names}.",
 				"tweak": "I want to change these {count} assets of the game {game}: {names}. Use the afe-godot-art skill and ask me what to change.",
 				"use": "Use these {count} assets of the game {game} in a scene: {names}. The afe-godot-art skill tells how to import them."
 			},
