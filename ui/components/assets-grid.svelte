@@ -8,7 +8,7 @@
 	import { countAssets, errorText, loadAssets, staleAssets, type Asset, type Loaded } from '../../core/assets.ts';
 	import AssetCard from './asset-card.svelte';
 
-	// `picker` (several games) takes the place of the game's name in the header; `actions` come after the grid's own.
+	// `picker` (the list of games) takes the place of the game's name in the header; `actions` come after the grid's own.
 	let {
 		afe,
 		root,

@@ -13,7 +13,7 @@ export function text(key: string, values: Record<string, unknown> = {}): string 
 		.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? ''));
 }
 
-export function fakeAfe(options: { folders?: Record<string, string>; labels?: Record<string, string>; chatId?: string; fail?: { status?: number }; request?: () => Promise<void>; noConfirm?: boolean; cancel?: boolean } = {}) {
+export function fakeAfe(options: { folders?: Record<string, string>; labels?: Record<string, string>; names?: Record<string, string>; chatId?: string; fail?: { status?: number }; request?: () => Promise<void>; noConfirm?: boolean; cancel?: boolean } = {}) {
 	const sent: { text: string; note?: string }[] = [];
 	const asked: { text: string; note?: string }[] = [];
 	const badges: unknown[] = [];
@@ -36,7 +36,7 @@ export function fakeAfe(options: { folders?: Record<string, string>; labels?: Re
 		locale: () => 'en',
 		mascot: () => ({ reaction: null }),
 		badge: (b: unknown) => void badges.push(b),
-		files: { ...filesOver(options.folders ?? {}, options.labels, fail), ...(options.request ? { request: options.request } : {}) }
+		files: { ...filesOver(options.folders ?? {}, options.labels, fail, options.names), ...(options.request ? { request: options.request } : {}) }
 	};
 	return { afe: afe as never, sent, asked, badges, fail };
 }

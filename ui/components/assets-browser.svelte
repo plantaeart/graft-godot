@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Finds the games in the granted folders (`granted`) or in the open chat's project (`chat`), lets the user pick one and shows its grid.
 	import { BaseAlert, BaseButton, BaseSelect, BaseSpinner, type AfeContext } from '$afe';
-	import { basename, errorText, findGames, grantedRoots, statusOf } from '../../core/assets.ts';
+	import { basename, errorText, findGames, grantedRoots, join, statusOf } from '../../core/assets.ts';
 	import AssetsGrid from './assets-grid.svelte';
 
 	let { afe, source }: { afe: AfeContext; source: 'granted' | 'chat' } = $props();
@@ -9,7 +9,8 @@
 	// AFE versions that can open the Graft's folder dialog from a module give `files.request`; older ones do not.
 	const request = $derived((afe.files as { request?: () => Promise<void> }).request);
 
-	type Game = { key: string; root: string; folder: string; path: string; name: string };
+	/** `where`: what tells it from another game of the same name. */
+	type Game = { key: string; root: string; folder: string; path: string; name: string; where: string };
 	let games = $state<Game[] | null>(null);
 	let noRoot = $state(false);
 	let failure = $state('');
@@ -19,35 +20,40 @@
 	/** One line per folder that could not be read (gone, offline): the others still show their games. */
 	let unreadable = $state<string[]>([]);
 
-	async function discover() {
+	/** `known`: the games shown before a folder was asked for; one that is not among them is the new one, and is shown. */
+	async function discover(known?: Game[] | null) {
 		try {
-			const all = await afe.files.roots();
+			// AFE versions that name a granted folder give `folder`; on older ones its label stands in.
+			const all: { id: string; label: string; folder?: string }[] = await afe.files.roots();
 			const roots = source === 'chat' ? all.filter((r) => r.id === 'chat') : grantedRoots(all);
 			noRoot = roots.length === 0;
 			const found: Game[] = [];
 			const none: string[] = [];
 			const failed: string[] = [];
 			for (const r of roots) {
+				const folder = r.folder ?? r.label;
 				let paths: string[];
 				try {
 					paths = (await findGames((path) => afe.files.list(r.id, path))).games;
 				} catch (err) {
 					failed.push(
 						statusOf(err) === '404'
-							? afe.t('godot.assets.folderGone', { folder: r.label })
-							: `${r.label}: ${errorText(err, afe.t)}`
+							? afe.t('godot.assets.folderGone', { folder })
+							: `${folder}: ${errorText(err, afe.t)}`
 					);
 					continue;
 				}
-				if (!paths.length) none.push(r.label);
+				if (!paths.length) none.push(folder);
 				for (const path of paths) {
-					found.push({ key: `${r.id}:${path}`, root: r.id, folder: r.label, path, name: basename(path) || r.label });
+					const where = path ? join(folder, ...path.split('/').slice(0, -1)) : r.label;
+					found.push({ key: `${r.id}:${path}`, root: r.id, folder, path, name: basename(path) || folder, where });
 				}
 			}
 			withoutGame = none;
 			unreadable = failed;
 			games = found;
-			picked = found[0]?.key ?? '';
+			const added = known && found.find((g) => !known.some((k) => k.key === g.key));
+			picked = (added ?? found.find((g) => g.key === picked) ?? found[0])?.key ?? '';
 		} catch (err) {
 			failure = errorText(err, afe.t);
 		}
@@ -56,11 +62,23 @@
 
 	async function addFolder() {
 		await request?.call(afe.files);
+		const known = games;
 		games = null;
 		failure = '';
-		await discover();
+		await discover(known);
 	}
 	const current = $derived(games?.find((g) => g.key === picked));
+	/** Games of one name also say where they are, and get a number when that is the same too. */
+	const options = $derived.by(() => {
+		const all = games ?? [];
+		const tied = (names: string[], name: string) => names.filter((n) => n === name).length > 1;
+		const names = all.map((g) => g.name);
+		const placed = all.map((g) => (tied(names, g.name) ? `${g.name} (${g.where})` : g.name));
+		return all.map((g, i) => {
+			const label = placed[i];
+			return { value: g.key, label: tied(placed, label) ? `${label} ${placed.slice(0, i + 1).filter((n) => n === label).length}` : label };
+		});
+	});
 </script>
 
 {#snippet add()}
@@ -72,7 +90,7 @@
 	<BaseSelect
 		label={afe.t('godot.assets.game')}
 		hideLabel
-		options={(games ?? []).map((g) => ({ value: g.key, label: g.name }))}
+		{options}
 		bind:value={picked}
 	/>
 {/snippet}
@@ -99,7 +117,7 @@
 				folder={current.folder}
 				game={current.path}
 				name={current.name}
-				picker={games.length > 1 ? picker : undefined}
+				picker={source === 'granted' || games.length > 1 ? picker : undefined}
 				actions={add}
 			/>
 		{/if}
