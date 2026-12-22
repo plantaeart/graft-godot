@@ -49,7 +49,7 @@ jobs:
       - name: Install the asset tools
         run: bash scripts/install-tools.sh
 
-      # The spec tool of the skills reads symbols with TypeScript (devDependencies); scripts are off.
+      # The spec tool of the skills reads symbols with TypeScript (a devDependency); install scripts are off.
       - name: Install the packages
         run: npm install --ignore-scripts --no-audit --no-fund
 
