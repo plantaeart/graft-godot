@@ -4,6 +4,10 @@ All notable changes to this Graft. Versions are git tags (`v1.2.3`), newest sect
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-22
+
+- Repaired: one games folder that was moved or deleted no longer hides the whole Game assets page: it is named, the other games still show, and a folder can still be added.
+
 ## [0.5.0] - 2026-12-22
 
 - Select one or several assets to regenerate, tweak or use them in one message; Regenerate outdated selects every asset whose source spec is newer.
