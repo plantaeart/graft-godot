@@ -3,12 +3,12 @@
 Build Godot games with an agent, from the idea to the release. This folder is a **Graft**: a toolbox of skills, `just` recipes and spec tooling that [Agent-For-Everyone (AFE)](https://github.com/plantaeart/agent-for-everyone), Oh My Pi and Claude Code load. It works inside AFE and on its own.
 
 - **Spec-driven**: a game's `specs/` say what it does, and `just spec <game> check` proves that no spec claims what no test proves.
-- **Proven**: GUT tests (inputs included) and a deterministic gate (`just verify <game>`: import, scripts, art, lint, unit, scene, e2e) with no LLM in the loop.
+- **Proven**: GUT tests (inputs included) and a deterministic gate (`just verify <game>`: import, scripts, art, lint, unit, scene, e2e, look) with no LLM in the loop.
 - **No server to run**: everything uses the `godot` command line and scripts. No editor has to be open and no MCP server is needed; you open Godot to play the game.
 - **Assets as code**: pixel-art sprites, tilesets, frame animations, 3D models from primitives, sound effects and music loops are written as specs and rendered by `just art`, free and deterministic (same spec, same bytes). Edit a spec and `just art --outdated <game>` makes again what changed, and only that; a file you retouched by hand is named, never overwritten.
-- **Playtests without a window**: `just play` runs a scripted session of the game (key and action input, waits, checks of node state) headless.
+- **Playtests without a window**: `just play` runs a scripted session of the game (key, mouse and action input, waits, checks of node state) headless.
 - **See the assets in AFE**: a Games page and a Dev chat tool show every sprite, tile, sound, music and 3D model of your games and how each was made; select one or several to regenerate, tweak or use them, and the tool's tab counts the outdated ones.
-- **The assistant sees the game**: `just shot <game> [scene]` renders a scene to a PNG, in a virtual display when there is one, so the assistant checks what it changed.
+- **The assistant sees the game**: `just shot <game> [scene] --overview` writes the player's view and the whole scene from above as PNG files, in a virtual display when there is one. The gate takes them too, and the assistant opens them, lists what looks wrong and fixes it before it hands over.
 
 The first focus is 2D pixel art; 3D models are low-poly props and blockouts.
 
@@ -59,8 +59,9 @@ The games live outside this repo, each in its own folder and git repository.
 | `just game new <folder> [--gut <zip>]`   | scaffolds a game in a new or empty folder (its name is the slug)                  |
 | `just spec <game> ...`                   | specs: `check`, `index`, `new`, `next-test`, `show`, `impact`, `status`, `remove` |
 | `just test <game> [<code>]`              | the unit and scene tests, or the one test whose name has that code                |
-| `just verify <game>`                     | the gate (`--no-e2e` for a fast loop)                                             |
-| `just play <game> <script.json>`         | a scripted headless session: inputs, waits, checks of node state                  |
+| `just verify <game>`                     | the gate, with pictures of the main scene last (`--no-e2e` for a fast loop without e2e and pictures, `--only look` for the pictures alone) |
+| `just shot <game> [scene] [--overview] [--wait <seconds>]` | pictures of a scene: the player's view and, with `--overview`, the whole scene from above, without the HUD |
+| `just play <game> <script.json>`         | a scripted headless session: keys, mouse, actions, waits, checks of node state (`--window` also writes its screenshots) |
 | `just art sprite\|tileset\|model\|sfx\|music <game> ...` | sprites, tilesets, 3D models, sound effects and music, written as code |
 | `just art --outdated <game> [--dry-run]` | makes again every asset whose spec in `assets/source/` was edited or whose file is missing, by content and not by date (`assets/source/art.lock`, to commit, holds the record) |
 | `just selftest`                          | this Graft's own tests (the art tools, the playtest, the gate)                    |

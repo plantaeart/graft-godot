@@ -5,7 +5,7 @@ import AssetsAsset from '../../ui/components/assets-asset.svelte';
 import AssetsBadge from '../../ui/components/assets-badge.svelte';
 import AssetsTool from '../../ui/components/assets-tool.svelte';
 import GamesPage from '../../ui/components/games-page.svelte';
-import { formatRecord, hashText, RECORD_NAME } from '../../core/record.ts';
+import { formatRecord, hashText, RECORD_NAME } from '../../.agents/skills/afe-godot-art/scripts/record.ts';
 import { makeGame, tempRoot, write } from '../support/game.ts';
 import { fakeAfe } from './fake-afe.ts';
 

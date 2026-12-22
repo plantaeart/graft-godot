@@ -9,8 +9,8 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const PRESETS = ['pickupCoin', 'laserShoot', 'explosion', 'powerUp', 'hitHurt', 'jump', 'blipSelect', 'synth', 'tone', 'click', 'random'];
-// jsfxr comes from the file JSFXR_MJS names, the current folder's node_modules (`npm install jsfxr`), or the Graft's
-// `.cache/jsfxr` (`just setup` installs it there).
+// jsfxr comes from the file JSFXR_MJS names, the current folder's node_modules (`npm install jsfxr`), or
+// `.cache/jsfxr` of the folder that holds `.agents/`.
 const here = dirname(fileURLToPath(import.meta.url));
 const lib = process.env.JSFXR_MJS ?? [resolve('node_modules/jsfxr/sfxr.mjs'), resolve(here, '../../../../.cache/jsfxr/node_modules/jsfxr/sfxr.mjs')].find(existsSync) ?? resolve('node_modules/jsfxr/sfxr.mjs');
 

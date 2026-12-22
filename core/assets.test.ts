@@ -4,7 +4,7 @@ import {
 	cleanPath, countAssets, errorText, findGames, gameOf, groupOf, kindOf, loadAsset, loadAssets, sourceNames, staleAssets, walk,
 	type Entry, type List
 } from './assets.ts';
-import { formatRecord, hashText, RECORD_NAME } from './record.ts';
+import { formatRecord, hashText, RECORD_NAME } from '../.agents/skills/afe-godot-art/scripts/record.ts';
 
 type Tree = Record<string, Record<string, number | null>>; // folder -> { name: mtime | null (a folder) }
 /** A fake `afe.files.list` over a tree; a missing folder rejects like the server (404). */

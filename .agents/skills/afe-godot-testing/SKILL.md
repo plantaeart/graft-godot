@@ -1,8 +1,8 @@
 ---
 name: afe-godot-testing
-description: Use when writing or fixing tests of a Godot 4 game. Test-first workflow with GUT - where each kind of test lives, how a test takes its spec's test code, the headless commands, and the Godot traps (exit code 0 on errors, empty runs, no input and no picture in headless mode).
+description: Use when writing or fixing tests of a Godot 4 game, and after any change a player can see - it holds the commands that take pictures of the game (the player's view and an overview of the whole scene) for you to open and check. Also scripted play sessions (keys, mouse, state checks), the test-first workflow with GUT (where each kind of test lives, how a test takes its spec's test code, the headless commands), and the Godot traps (exit code 0 on errors, empty runs, no picture in headless mode).
 license: MIT
-compatibility: Needs godot on the PATH and GUT in the game's addons/gut.
+compatibility: Needs bash, godot on the PATH and GUT in the game's addons/gut. Pictures need a display or, on Linux, xvfb-run.
 ---
 
 # Testing
@@ -61,7 +61,7 @@ godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://test/unit -guni
 
 ## Playing the game: scripted sessions
 
-When a test of one node is not enough (does the jump arrive, does the score rise after a pickup), play the game: `bash S/play.sh <game> <script.json>` (`S` is this skill's `scripts/`; `just play <game> <script.json>` does the same). It loads the main scene (or the script's `scene`) headless, sends input events, waits and checks node state, printing `PASS` or `FAIL` per check and exiting 1 on a failure or on a script error of the game. Steps: `wait` (seconds), `frames`, `press` / `release` / `hold` (+ `for`) on an input action, `key` (a key name such as `SPACE`), `expect` (`"Player:position:x"` = node path below the scene root, then the property path, with `eq ne gt ge lt le`), `print` and `screenshot`.
+When a test of one node is not enough (does the jump arrive, does the score rise after a pickup), play the game: `bash S/play.sh <game> <script.json>` (`S` is this skill's `scripts/`; use the project's own wrapper, such as `just play`, when it has one). It loads the main scene (or the script's `scene`) headless, sends input events, waits and checks node state, printing `PASS` or `FAIL` per check and exiting 1 on a failure or on a script error of the game. Steps: `wait` (seconds), `frames`, `press` / `release` / `hold` (+ `for`) on an input action, `key` (a key name such as `SPACE`), `mouse` (`[dx, dy]`, a relative move), `click` (`left`, `right` or `middle`, + `at: [x, y]`), `expect` (`"Player:position:x"` = node path below the scene root, then the property path, with `eq ne gt ge lt le`), `print`, `screenshot`, and `overview` as the last step. A step that is not one of these, or is malformed, fails the session (exit 1) before it starts.
 
 ```json
 { "scene": "res://scenes/main.tscn", "steps": [
@@ -69,21 +69,28 @@ When a test of one node is not enough (does the jump arrive, does the score rise
   { "key": "SPACE" }, { "frames": 2 },
   { "hold": "right", "for": 0.3 },
   { "expect": "Player:position:x", "gt": 10 },
+  { "mouse": [300, 0] }, { "click": "left", "at": [960, 540] },
   { "screenshot": "after-move" }
 ] }
 ```
+
+**Mouse steps are in window pixels, as a real mouse.** Godot divides them by the window's stretch before the game sees them: with a 640 wide viewport in a 1920 window, `[150, 0]` arrives as `relative.x` 50. To turn a view by N game pixels, send N times that factor; compare the result with `gt` and `lt`, not `eq`.
 
 Check state, never timing. `screenshot` steps need `--window` (`play.sh <game> <script.json> --window`); without it they are skipped, and say so. The PNGs go to `test-results/playtest/`. A session is a test of the game as the player gets it: if it proves a spec, make it a GUT e2e test with the spec's code instead of keeping only the script.
 
 ## Looking at the game (required after a visual change)
 
-After you change anything a player sees (a scene, a sprite, a shader, the UI), take a picture and open it before you say it is done:
+After any change a player can see (a scene, a sprite, a model, a light, a shader, the UI), before you say it is done:
 
-```sh
-bash S/shot.sh <game> scenes/main.tscn --wait 1    # `just shot <game> [scene]` does the same; no scene: the main one
-```
+1. **Take the pictures**: `bash S/shot.sh <game> [scene] --overview --wait 1` (no scene: the main one; or the project's own wrapper, such as `just shot`). It prints `SHOT <file>` for the player's view, then for the overview: the whole scene from above at an angle (2D: zoomed out to fit), without the HUD. For a state that needs input (an open menu, the end of a level), use a session with `screenshot` steps and `--window`.
+2. **Open each PNG with your file tool.** A picture you did not open proves nothing.
+3. **List what looks wrong** against what was asked: the starting view (does the player face what matters?), sky or background, lighting (black faces), scale, empty areas, text cut off or oversized, overlaps.
+4. **Fix it, take the pictures again, look again**, until the list is empty.
+5. **In the hand-over, name the pictures you opened** and what you saw.
 
-It prints `SHOT <file>`: read that PNG with your file tool and describe what you see against what was asked. For a state that needs input (after a jump, an open menu), use a scripted session with a `screenshot` step and `--window`. It draws in a virtual display (`xvfb-run`) when the machine has one, so nothing opens on the user's desktop; else in a window on their display. Exit 3 means there is no display: tell the user the look was not checked. A `NOTE` about the renderer means lights and effects can differ from the real game. A picture shows the look, never the behavior: checks still prove that.
+It draws in a virtual display (`xvfb-run`) when the machine has one, so nothing opens on the user's desktop; else in a window. **You may say the look was not checked only when the tool exits 3** (no display): never because "the game window cannot be seen". A `NOTE` about the renderer means lights and effects can differ from the real game. The game's files are not changed; the pictures are in `test-results/`, which Godot and git leave alone.
+
+A picture proves the look, never the behavior: checks and tests prove that. The user still judges the feel and the performance.
 
 ## Traps
 

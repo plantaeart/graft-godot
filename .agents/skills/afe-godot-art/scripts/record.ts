@@ -1,6 +1,8 @@
-// How the assets of a game were made: `assets/source/art.lock`, written by the scripts of the afe-godot-art skill (node runs
-// this file as it is) and read by the Game assets page. Both compare contents with the one `hashText`/`hashBytes` below.
+#!/usr/bin/env node
+// How the assets of a game were made: `assets/source/art.lock`, written by the scripts next to this
+// file. A page that shows the assets can import it too, so both compare contents with the one `hashText`/`hashBytes` below.
 
+export const SOURCE_DIR = 'assets/source';
 /** Not a `.json` name: everything that lists `assets/source/` takes those for specs. */
 export const RECORD_NAME = 'art.lock';
 
@@ -55,4 +57,24 @@ const byKey = <V>(o: Record<string, V>) => Object.fromEntries(Object.entries(o).
 export function formatRecord(record: ArtRecord): string {
 	const specs = Object.entries(record).map(([name, m]) => [name, { kind: m.kind, spec: m.spec, outputs: byKey(m.outputs) }]);
 	return `${JSON.stringify({ version: 1, specs: byKey(Object.fromEntries(specs)) }, null, 2)}\n`;
+}
+
+export type GroupId = 'sprites' | 'tiles' | 'sfx' | 'music' | 'models';
+
+/** The spec file names that can have made the asset `name` of `group` (best match first). */
+export function sourceNames(group: GroupId | null, name: string): string[] {
+	const stem = name.includes('.') ? name.slice(0, name.lastIndexOf('.')) : name;
+	switch (group) {
+		case 'sprites': {
+			// art.sh writes `<spec>_<animation>.png`: the spec name is a prefix up to an underscore.
+			const prefixes: string[] = [];
+			for (let i = stem.lastIndexOf('_'); i > 0; i = stem.lastIndexOf('_', i - 1)) prefixes.push(stem.slice(0, i));
+			return [`${stem}.json`, ...prefixes.map((p) => `${p}.json`)];
+		}
+		case 'tiles': return [`${stem}.tileset.json`, `${stem}.json`];
+		case 'sfx': return [`${stem}.sfx.json`];
+		case 'music': return [`${stem}.music.json`];
+		case 'models': return [`${stem}.model.json`];
+		default: return [`${stem}.json`];
+	}
 }

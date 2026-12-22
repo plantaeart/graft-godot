@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
-# One picture of a scene: runs it for a moment and writes <game>/test-results/shots/<scene>.png; prints `SHOT <file>`.
-# Usage: shot.sh <game> [scene] [--wait seconds]   (scene: a path in the game, default its main scene; wait: default 0.5)
+# Pictures of a scene to open and check: runs it for a moment and writes <game>/test-results/shots/<scene>.png; prints `SHOT <file>`.
+# Usage: shot.sh <game> [scene] [--overview] [--wait seconds]   (scene: a path in the game, default its main scene; wait:
+#   default 0.5)
+# --overview: then a second picture, <scene>-overview.png: the whole scene from above at an angle (2D: zoomed out), fitted to
+#   the frame, without the HUD. A scene that draws nothing has none: a NOTE says so.
 # Exit codes and the display it draws in: play.sh. For a picture after some input, use a `screenshot` step of play.sh.
 set -uo pipefail
-usage() { echo "usage: shot.sh <game> [scene] [--wait seconds]" >&2; exit 2; }
+usage() { echo "usage: shot.sh <game> [scene] [--overview] [--wait seconds]" >&2; exit 2; }
 game=${1:-}
 [ -f "$game/project.godot" ] || usage
 shift
-scene='' wait=0.5
+scene='' wait=0.5 overview=''
 while [ $# -gt 0 ]; do
 	case "$1" in
+	--overview) overview=1; shift ;;
 	--wait) wait=${2:-}; shift 2 || usage ;;
 	-*) usage ;;
 	*) [ -z "$scene" ] || usage; scene=${1#res://}; shift ;;
@@ -25,7 +29,8 @@ if [ -n "$scene" ]; then
 fi
 script=$(mktemp)
 trap 'rm -f "$script"' EXIT
-printf '{%s"steps": [{"wait": %s}, {"screenshot": "%s"}]}' "$field" "$wait" "$name" >"$script"
+[ -z "$overview" ] || overview=", {\"overview\": \"$name-overview\"}"
+printf '{%s"steps": [{"wait": %s}, {"screenshot": "%s"}%s]}' "$field" "$wait" "$name" "$overview" >"$script"
 out=$(bash "$(dirname "${BASH_SOURCE[0]}")/play.sh" "$game" "$script" --window --out res://test-results/shots)
 code=$?
 grep -v '^PLAYTEST' <<<"$out"

@@ -26,6 +26,12 @@ if [ "${1:-}" = --window ]; then
 		exit 3
 	fi
 fi
+if [ "${mode[0]}" != --headless ]; then
+	# The pictures are not assets of the game: Godot does not import them, git does not list them.
+	mkdir -p "$game/test-results"
+	touch "$game/test-results/.gdignore"
+	[ -f "$game/test-results/.gitignore" ] || echo '*' >"$game/test-results/.gitignore"
+fi
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
 godot=${GODOT:-godot}
 limit=()
@@ -34,7 +40,7 @@ log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 "${limit[@]}" "${run[@]}" "$godot" "${mode[@]}" --path "$game" -s "$here/playtest.gd" -- "$(realpath "$script")" "$@" >"$log" 2>&1
 code=$?
-grep -E '^(PASS|FAIL|SKIP|SHOT|VALUE|PLAYTEST)' "$log"
+grep -E '^(PASS|FAIL|NOTE|SKIP|SHOT|VALUE|PLAYTEST)' "$log"
 if grep -q -E 'SCRIPT ERROR|Parse Error|Failed to load script' "$log"; then
 	echo "FAIL the game raised a script error:"
 	grep -E -A2 'SCRIPT ERROR|Parse Error|Failed to load script' "$log" | head -12

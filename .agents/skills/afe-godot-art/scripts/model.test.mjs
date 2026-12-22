@@ -1,4 +1,5 @@
-// node --test model.test.mjs: needs `just setup` (three.js and @gltf-transform in the Graft's .cache/model).
+#!/usr/bin/env node
+// node --test model.test.mjs: skipped where three.js and @gltf-transform are not installed (see model.mjs).
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -9,7 +10,8 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const cli = join(here, 'model.mjs');
-const { render } = await import(cli);
+const { render, modules } = await import(cli);
+const skip = !modules && 'three.js is not installed';
 
 const spec = () => ({
 	materials: { wood: { color: '#8b5a2b' }, gold: { color: '#d4af37', metalness: 1, emissive: '#221100' } },
@@ -32,20 +34,20 @@ const json = ({ bytes }) => {
 };
 const rejects = (s, re) => assert.rejects(render(s), re);
 
-test('the same spec gives the same bytes', async () => {
+test('the same spec gives the same bytes', { skip }, async () => {
 	const a = await render(spec());
 	const b = await render(spec());
 	assert.ok(Buffer.from(a.bytes).equals(Buffer.from(b.bytes)));
 });
 
-test('names, a loop clip and a one-shot clip are exported', async () => {
+test('names, a loop clip and a one-shot clip are exported', { skip }, async () => {
 	const gltf = json(await render(spec()));
 	assert.deepEqual(gltf.nodes.map((n) => n.name).sort(), ['Body', 'Crate', 'Knob', 'Ring']);
 	assert.deepEqual(gltf.animations.map((a) => a.name).sort(), ['pop', 'spin-loop']);
 	assert.deepEqual(gltf.materials.map((m) => m.name).sort(), ['default', 'gold', 'wood']);
 });
 
-test('a model over its budget is refused', async () => {
+test('a model over its budget is refused', { skip }, async () => {
 	const s = spec();
 	s.budget = { maxTriangles: 50 };
 	await rejects(s, /budget: \d+ triangles is over maxTriangles 50/);
@@ -53,7 +55,7 @@ test('a model over its budget is refused', async () => {
 	await rejects(s, /budget: \d+ bytes is over maxBytes 100/);
 });
 
-test('a bad spec names the field', async () => {
+test('a bad spec names the field', { skip }, async () => {
 	const bad = (change, re) => {
 		const s = spec();
 		change(s);
@@ -71,7 +73,7 @@ test('a bad spec names the field', async () => {
 	await bad((s) => (s.parts[0].position = [0, 0]), /parts\[0\]\.position: needs 3 numbers/);
 });
 
-test('--check passes on the file written and fails on an altered or missing one', () => {
+test('--check passes on the file written and fails on an altered or missing one', { skip }, () => {
 	const dir = mkdtempSync(join(tmpdir(), 'model-'));
 	const specFile = join(dir, 'm.model.json');
 	const glb = join(dir, 'm.glb');
