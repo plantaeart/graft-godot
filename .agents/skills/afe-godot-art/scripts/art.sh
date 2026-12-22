@@ -15,10 +15,16 @@ game=${2:-}
 shift 2 2>/dev/null || true
 [ -f "$game/project.godot" ] || { echo "art: '$game' is not a Godot game (no project.godot): give the game's folder after the kind" >&2; exit 1; }
 
+# A kept source carries the time this run started: one newer than its output means "edited since, make it again" (Game assets).
+started=$(mktemp)
+trap 'rm -f "$started"' EXIT
+
 # keep <file> as assets/source/<name>, the source the verify gate reads
 keep() {
 	mkdir -p "$game/assets/source"
-	[ "$(realpath "$1")" = "$(realpath -m "$game/assets/source/$2")" ] || cp "$1" "$game/assets/source/$2"
+	[ "$(realpath "$1")" = "$(realpath -m "$game/assets/source/$2")" ] && return
+	cp "$1" "$game/assets/source/$2"
+	touch -r "$started" "$game/assets/source/$2"
 }
 
 case "$kind" in
@@ -38,6 +44,7 @@ sfx)
 	[ "${1:-}" = --seed ] && seed=$2
 	mkdir -p "$game/assets/source"
 	printf '{"preset": "%s", "seed": %s}\n' "$preset" "$seed" >"$game/assets/source/${name%.*}.sfx.json"
+	touch -r "$started" "$game/assets/source/${name%.*}.sfx.json"
 	;;
 music)
 	[ $# -eq 2 ] || { echo "usage: art.sh music <game> <score.json> <name.wav|name.ogg>" >&2; exit 1; }

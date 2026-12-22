@@ -69,7 +69,7 @@ func _step(step: Dictionary) -> void:
 	elif step.has("print"):
 		print("VALUE %s = %s" % [step["print"], _value(step["print"])])
 	elif step.has("screenshot"):
-		_screenshot(String(step["screenshot"]))
+		await _screenshot(String(step["screenshot"]))
 	else:
 		_fail("unknown step %s" % JSON.stringify(step))
 
@@ -134,12 +134,16 @@ func _compare(op: String, actual: Variant, wanted: Variant) -> bool:
 
 func _screenshot(name: String) -> void:
 	if DisplayServer.get_name() == "headless":
-		print("SKIP screenshot %s (no window: run without --headless on a machine with a display)" % name)
+		print("SKIP screenshot %s (no window: run with --window)" % name)
 		return
-	await process_frame
+	await RenderingServer.frame_post_draw
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_out))
-	var file := "%s/%s.png" % [_out, name]
-	root.get_viewport().get_texture().get_image().save_png(file)
+	var file := ProjectSettings.globalize_path("%s/%s.png" % [_out, name])
+	var error := root.get_viewport().get_texture().get_image().save_png(file)
+	if error != OK:
+		_failures += 1
+		print("FAIL screenshot %s: %s" % [file, error_string(error)])
+		return
 	print("SHOT %s" % file)
 
 

@@ -28,7 +28,7 @@ This folder is a **Graft**: its agent part (skills, `justfile` recipes) is what 
 - `.agents/skills/`: `afe-godot-new` (the idea to the first specs), `afe-godot-spec` (spec-driven development and its tool), `afe-godot-testing` (GUT, test first), `afe-godot-verify` (the gate), `afe-godot-art` (sprites, sound and music written as code), `afe-godot-version`, `afe-godot-commit`, `afe-godot-commit-target` (which repository a commit is for), `afe-godot-delegation-plan`, `afe-get-context`; third-party `grill-me`, `grilling`, `deslop`; the AFE-owned `afe-modules`.
 - `docs/`: `spec-driven.md` (the method).
 - `.cache/`: the downloads of the scaffold (ignored).
-- `ui/`, `core/`, `afe.yaml`: the AFE modules (Game assets: a Games page, a Dev chat tool and chip, an asset chat block). In a chat where `sh .agents/skills/afe-modules/scripts/modules.sh` lists `assets-asset` as enabled, show one asset in a reply with a ```` ```afe:graft-godot/assets-asset ```` block holding `{"path": "assets/audio/sfx/coin.wav"}` (a path inside the game, root `chat`).
+- `ui/`, `core/`, `afe.yaml`: the AFE modules (Game assets: a Games page, a Dev chat tool with a badge, an asset chat block). In a chat where `sh .agents/skills/afe-modules/scripts/modules.sh` lists `assets-asset` as enabled, show one asset in a reply with a ```` ```afe:graft-godot/assets-asset ```` block holding `{"path": "assets/audio/sfx/coin.wav"}` (a path inside the game, root `chat`).
 - `scripts/`: `install-tools.sh` (the pinned asset tools into `.cache/`), `selftest.sh` (this Graft's tests).
 
 ## Rules

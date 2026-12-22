@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { expect, test } from 'vitest';
 import AssetsAsset from '../../ui/components/assets-asset.svelte';
-import AssetsChip from '../../ui/components/assets-chip.svelte';
+import AssetsBadge from '../../ui/components/assets-badge.svelte';
 import AssetsTool from '../../ui/components/assets-tool.svelte';
 import GamesPage from '../../ui/components/games-page.svelte';
 import { makeGame, tempRoot, write } from '../support/game.ts';
@@ -146,26 +146,56 @@ test('T-GODOT-ASSETS-CMP-009 the chat block shows one asset, defaults to the cha
 	expect(await screen.findByText('The file jump/assets/audio/sfx/none.wav is not there.')).toBeTruthy();
 });
 
-test('T-GODOT-ASSETS-CMP-010 the chat info shows the count and warns about an outdated asset, with a regenerate button', async () => {
-	const u = userEvent.setup();
+test('T-GODOT-ASSETS-CMP-010 the badge component puts the number of outdated assets on the tab, and removes it when none is or the folder cannot be read', async () => {
 	const project = tempRoot();
 	makeGame(project, 'jump');
-	const fake = fakeAfe({ folders: { chat: project }, chatId: 'c1' });
-	render(AssetsChip, { props: { afe: fake.afe } });
-	expect(await screen.findByText('5 assets in the game')).toBeTruthy();
-	expect(screen.getByText('1 asset needs regenerating: its source spec is newer.')).toBeTruthy();
-	await u.click(screen.getByRole('button', { name: 'Regenerate: hero_idle.png' }));
-	expect(fake.asked[0].text).toBe('Regenerate the hero_idle.png asset of the game jump from its source spec, using the afe-godot-art skill, then import it again.');
+	const stale = fakeAfe({ folders: { chat: project }, chatId: 'c1' });
+	render(AssetsBadge, { props: { afe: stale.afe } });
+	await waitFor(() => expect(stale.badges).toEqual([{ count: 1, tone: 'warning' }]));
+	const fresh = fakeAfe({ folders: { chat: tempRoot() } });
+	render(AssetsBadge, { props: { afe: fresh.afe } });
+	await waitFor(() => expect(fresh.badges).toEqual([null]));
+	const failing = fakeAfe({ folders: { chat: project }, fail: { status: 503 } });
+	render(AssetsBadge, { props: { afe: failing.afe } });
+	await waitFor(() => expect(failing.badges).toEqual([null]));
 });
 
-test('T-GODOT-ASSETS-CMP-011 the chat info with up-to-date assets and with no game', async () => {
-	const project = tempRoot();
-	write(project, { 'project.godot': 'x', 'assets/audio/sfx/a.wav': 'RIFF', 'assets/source/a.sfx.json': '{}' }, { 'assets/audio/sfx/a.wav': 50, 'assets/source/a.sfx.json': 10 });
-	const { unmount } = render(AssetsChip, { props: { afe: fakeAfe({ folders: { chat: project } }).afe } });
-	expect(await screen.findByText('Every asset is up to date with its source spec.')).toBeTruthy();
-	unmount();
-	render(AssetsChip, { props: { afe: fakeAfe({ folders: { chat: tempRoot() } }).afe } });
-	expect(await screen.findByText('No game assets yet.')).toBeTruthy();
+test('T-GODOT-ASSETS-CMP-017 several selected assets go in one message; only those with a source spec are regenerated; sending clears the selection', async () => {
+	const u = userEvent.setup();
+	const games = tempRoot();
+	makeGame(games);
+	const fake = fakeAfe({ folders: { g1: games }, labels: { g1: 'Games' } });
+	render(GamesPage, { props: { afe: fake.afe } });
+	await u.click(await screen.findByRole('checkbox', { name: 'Select ground.png' }));
+	const bar = () => screen.getByRole('group', { name: 'Selected assets' });
+	expect(within(bar()).getByText('1 selected')).toBeTruthy();
+	expect((within(bar()).getByRole('button', { name: 'Regenerate (0)' }) as HTMLButtonElement).disabled).toBe(true);
+	await u.click(screen.getByRole('checkbox', { name: 'Select hero_idle.png' }));
+	await u.click(screen.getByRole('checkbox', { name: 'Select coin.wav' }));
+	await u.click(within(bar()).getByRole('button', { name: 'Regenerate (2)' }));
+	expect(fake.asked).toEqual([
+		{
+			text: 'Regenerate these 2 assets of the game jump from their source specs (sound effects with a new seed), using the afe-godot-art skill, then import them again: hero_idle.png, coin.wav.',
+			note: 'Folder: Games\njump/assets/sprites/hero_idle.png <- jump/assets/source/hero.json\njump/assets/audio/sfx/coin.wav <- jump/assets/source/coin.sfx.json'
+		}
+	]);
+	await waitFor(() => expect(screen.queryByRole('group', { name: 'Selected assets' })).toBeNull());
+	await u.click(screen.getByRole('button', { name: 'Select all' }));
+	await u.click(within(bar()).getByRole('button', { name: 'Use in a scene' }));
+	expect(fake.asked[1].text).toMatch(/^Use these 5 assets of the game jump in a scene: hero_idle.png, ground.png,/);
+});
+
+test('T-GODOT-ASSETS-CMP-018 Regenerate outdated asks for every outdated asset, and a cancelled message keeps them selected', async () => {
+	const u = userEvent.setup();
+	const games = tempRoot();
+	makeGame(games);
+	const fake = fakeAfe({ folders: { g1: games }, cancel: true });
+	render(GamesPage, { props: { afe: fake.afe } });
+	await u.click(await screen.findByRole('button', { name: 'Regenerate outdated (1)' }));
+	expect(fake.asked[0].text).toMatch(/^Regenerate the hero_idle.png asset/);
+	expect((screen.getByRole('checkbox', { name: 'Select hero_idle.png' }) as HTMLInputElement).checked).toBe(true);
+	await u.click(screen.getByRole('button', { name: 'Clear' }));
+	expect(screen.queryByText('1 selected')).toBeNull();
 });
 
 test('T-GODOT-ASSETS-CMP-012 with an AFE that can ask for a folder, Add games folder asks and then lists the new game', async () => {

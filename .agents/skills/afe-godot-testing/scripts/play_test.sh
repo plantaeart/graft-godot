@@ -56,6 +56,29 @@ check "a passing session exits 0" "$code" 0
 check "it counts the checks" "$(grep -c '^PASS' <<<"$out")" 3
 check "a screenshot without a window is skipped, not faked" "$(grep -c '^SKIP screenshot' <<<"$out")" 1
 
+cat >"$game/scenes/red.tscn" <<'TSCN'
+[gd_scene format=3]
+
+[node name="Root" type="ColorRect"]
+offset_right = 4000.0
+offset_bottom = 4000.0
+color = Color(1, 0, 0, 1)
+TSCN
+check "a shot of a scene that is not there is a usage error" "$(bash "$here/shot.sh" "$game" scenes/none.tscn >/dev/null 2>&1; echo $?)" 2
+if command -v xvfb-run >/dev/null 2>&1; then
+	out=$(bash "$here/shot.sh" "$game" scenes/red.tscn 2>&1); code=$?
+	check "a shot of a scene exits 0" "$code" 0
+	png=$(sed -n 's/^SHOT //p' <<<"$out")
+	check "it is a picture of the scene, not a blank one" "$(python3 -c 'import sys; from PIL import Image; i = Image.open(sys.argv[1]).convert("RGB"); print(i.getpixel((i.width // 2, i.height // 2)))' "$png" 2>&1)" "(255, 0, 0)"
+	out=$(bash "$here/play.sh" "$game" "$tmp/pass.json" --window 2>&1)
+	check "a session with --window writes its screenshot, also as the last step" "$(grep -c '^SHOT .*after-move.png' <<<"$out")" 1
+else
+	echo "skip shots: no xvfb-run"
+fi
+bin=$tmp/bin; mkdir -p "$bin"
+for tool in bash dirname basename mktemp rm grep realpath uname cat env; do ln -s "$(command -v "$tool")" "$bin/$tool"; done
+check "with no display at all it says so" "$(env -u DISPLAY -u WAYLAND_DISPLAY PATH="$bin" bash "$here/shot.sh" "$game" scenes/red.tscn >/dev/null 2>&1; echo $?)" "$([ "$(uname)" = Linux ] && echo 3 || echo 1)"
+
 echo '{"scene": "res://scenes/play.tscn", "steps": [{"expect": "Player:jumps", "gt": 5}]}' >"$tmp/fail.json"
 out=$(bash "$here/play.sh" "$game" "$tmp/fail.json" 2>&1); code=$?
 check "a failed check exits 1" "$code" 1

@@ -67,6 +67,7 @@ else
 {"parts": [{"name": "Body", "shape": "box"}], "clips": {"spin": {"loop": true, "tracks": [{"part": "Body", "property": "rotation", "times": [0, 1], "values": [[0, 0, 0], [0, 360, 0]]}]}}}
 J
 	expect "model renders" $art model "$game" "$tmp/crate.model.json"
+	expect "the kept spec is not newer than the model" test ! "$game/assets/source/crate.model.json" -nt "$game/assets/models/crate.glb"
 	expect "model --check passes" $art model "$game" "$tmp/crate.model.json" --check
 	"$godot" --headless --path "$game" --import >/dev/null 2>&1
 	expect "gate art step passes" bash "$verify" "$game" --only art

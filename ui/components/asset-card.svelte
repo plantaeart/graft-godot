@@ -1,10 +1,28 @@
 <script lang="ts">
 	// One asset: its preview, how it was made (the source spec, read only) and the actions that ask the assistant.
-	import { BaseActionMenuButton, BaseBadge, MediaView, type AfeContext } from '$afe';
+	import { BaseActionMenuButton, BaseBadge, BaseCheckbox, MediaView, type AfeContext } from '$afe';
+	import { ask } from '../../core/ask.ts';
 	import { errorText, type Asset } from '../../core/assets.ts';
 	import { actionMessage, regenerateKey, type Action } from '../../core/prompts.ts';
 
-	let { afe, root, folder, game, asset }: { afe: AfeContext; root: string; folder: string; game: string; asset: Asset } = $props();
+	// `onselect` given (the grid): the card has a box to select it with others.
+	let {
+		afe,
+		root,
+		folder,
+		game,
+		asset,
+		selected = false,
+		onselect
+	}: {
+		afe: AfeContext;
+		root: string;
+		folder: string;
+		game: string;
+		asset: Asset;
+		selected?: boolean;
+		onselect?: (on: boolean) => void;
+	} = $props();
 
 	let spec = $state<string | null>(null);
 	let specError = $state('');
@@ -14,14 +32,7 @@
 		{ value: 'use', name: afe.t('godot.assets.actions.use') }
 	]);
 
-	// AFE versions with `confirmSend` show the message and the chat to send it to first; older ones send at once.
-	const confirmSend = $derived((afe as { confirmSend?: AfeContext['confirmSend'] }).confirmSend);
-
-	function act(action: string) {
-		const { text, note } = actionMessage(afe.t, action as Action, asset, game, folder);
-		if (confirmSend) void confirmSend.call(afe, text, { note });
-		else void afe.send(text, { note });
-	}
+	const act = (action: string) => void ask(afe, actionMessage(afe.t, action as Action, asset, game, folder));
 
 	// The spec is read when the section is first opened, never written.
 	async function opened(event: Event) {
@@ -42,6 +53,9 @@
 		compact
 	/>
 	<div class="bar">
+		{#if onselect}
+			<BaseCheckbox plain hideLabel label={afe.t('godot.assets.select.one', { name: asset.name })} checked={selected} onchange={onselect} />
+		{/if}
 		{#if asset.stale}<BaseBadge tone="warning">{afe.t('godot.assets.stale')}</BaseBadge>{/if}
 		<span class="grow"></span>
 		<BaseActionMenuButton

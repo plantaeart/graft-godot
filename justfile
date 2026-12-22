@@ -86,6 +86,13 @@ play project script *args:
     #!/usr/bin/env bash
     bash '{{justfile_directory()}}/.agents/skills/afe-godot-testing/scripts/play.sh' "$@"
 
+# A picture of a scene (default: the main one) in <game>/test-results/shots/, drawn in a virtual display when there is one: `just shot <game> [scene] [--wait seconds]`
+[no-cd]
+[positional-arguments]
+shot project *args:
+    #!/usr/bin/env bash
+    bash '{{justfile_directory()}}/.agents/skills/afe-godot-testing/scripts/shot.sh' "$@"
+
 # This Graft's own tests: the scripts of the skills, then a throwaway game through the real gate (needs godot, node, python3, uvx)
 selftest:
     @bash '{{justfile_directory()}}/scripts/selftest.sh'
