@@ -1,5 +1,5 @@
 // The messages the asset actions send to the assistant: a clean sentence (`text`) and the paths for the assistant only (`note`).
-import type { Asset } from './assets.ts';
+import type { Asset, Found } from './assets.ts';
 
 export type T = (key: string, values?: Record<string, unknown>) => string;
 export type Action = 'regenerate' | 'outdated' | 'tweak' | 'use';
@@ -30,4 +30,11 @@ export function actionMessage(t: T, action: Action, asset: Asset, game: string, 
 	if (folder) lines.push(t('godot.assets.note.folder', { folder }));
 	if (asset.source) lines.push(t('godot.assets.note.spec', { path: asset.source.path }));
 	return { text: t(`godot.assets.prompt.${key}`, { name: asset.name, game }), note: lines.join('\n') };
+}
+
+/** A picture of the game goes back to the assistant: look at it and fix what is wrong. */
+export function shotMessage(t: T, shot: Found, game: string, folder: string): { text: string; note: string } {
+	const lines = [t('godot.assets.note.picture', { path: shot.path })];
+	if (folder) lines.push(t('godot.assets.note.folder', { folder }));
+	return { text: t('godot.assets.prompt.fixShot', { name: shot.name, game }), note: lines.join('\n') };
 }

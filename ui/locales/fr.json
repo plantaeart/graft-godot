@@ -20,7 +20,8 @@
 				"tiles": "Tuiles",
 				"sfx": "Effets sonores",
 				"music": "Musique",
-				"models": "Modèles"
+				"models": "Modèles",
+				"screenshots": "Captures d’écran"
 			},
 			"howMade": "Comment c’est fait",
 			"noSource": "Aucune spécification source n’a été conservée pour cette ressource.",
@@ -37,13 +38,15 @@
 				"reseed": "Régénère l’effet sonore {name} du jeu {game} avec une nouvelle graine, avec la compétence afe-godot-art, puis réimporte-le.",
 				"outdated": "Refais la ressource obsolète {name} du jeu {game} à partir de sa spécification source modifiée : lance d’abord `just art --outdated` sur le jeu (compétence afe-godot-art), demande-moi quoi faire de ce qu’il laisse de côté, puis réimporte-la.",
 				"tweak": "Je veux modifier la ressource {name} du jeu {game}. Utilise la compétence afe-godot-art et demande-moi ce qu’il faut changer.",
-				"use": "Utilise la ressource {name} du jeu {game} dans une scène. La compétence afe-godot-art explique comment l’importer."
+				"use": "Utilise la ressource {name} du jeu {game} dans une scène. La compétence afe-godot-art explique comment l’importer.",
+				"fixShot": "Regarde l’image {name} du jeu {game} : ouvre-la, dis-moi ce qui ne va pas, corrige-le dans le jeu, puis reprends la même image et vérifie-la. La compétence afe-godot-testing explique comment."
 			},
 			"note": {
 				"asset": "Ressource : {path}",
 				"folder": "Dossier : {folder}",
 				"spec": "Spécification source : {path}",
-				"more": "Et {count} de plus, nommées dans le message."
+				"more": "Et {count} de plus, nommées dans le message.",
+				"picture": "Image : {path}"
 			},
 			"thisGame": "ce jeu",
 			"asset": {
@@ -68,7 +71,26 @@
 				"regenerate": "Régénérer ({count})",
 				"tweak": "Modifier…",
 				"use": "Utiliser dans une scène",
-				"clear": "Effacer"
+				"clear": "Effacer",
+				"countFolded": "Sélection : {count}, dont {folded} dans des parties repliées"
+			},
+			"parts": {
+				"shown": "Parties affichées",
+				"foldAll": "Tout replier",
+				"unfoldAll": "Tout déplier",
+				"hidden": "{count, plural, one {# partie est masquée.} other {# parties sont masquées.}}",
+				"hiddenOutdated": "{count, plural, one {# ressource masquée est obsolète.} other {# ressources masquées sont obsolètes.}}",
+				"showAll": "Afficher toutes les parties",
+				"notKept": "AFE n’a pas pu enregistrer les parties repliées ou masquées : ce choix sera perdu quand vous quitterez la page."
+			},
+			"shots": {
+				"none": "Pas encore d’images de {game}. Demandez à l’assistant de prendre des captures d’écran du jeu : elles s’affichent ici.",
+				"noFolder": "Hors dossier",
+				"truncated": "Seules les {count} images les plus récentes sont affichées.",
+				"unlisted": "AFE n’a pas pu lister {folders} : trop de fichiers, ou dossier illisible. Demandez à l’assistant de trier ou de supprimer les anciennes images.",
+				"ask": "Demander à l’assistant à propos de {name}",
+				"menu": "Demander à l’assistant",
+				"fix": "Corriger ce qui ne va pas ici"
 			}
 		},
 		"error": {

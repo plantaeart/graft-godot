@@ -20,7 +20,7 @@ This folder is a **Graft**: its agent part (skills, `justfile` recipes) is what 
 
 ## Commands (justfile)
 
-`just context`, `just setup` (the tools this Graft needs), `just game new <folder> [--gut <zip>]`, `just spec <game> ...`, `just test <game> [<code>]`, `just verify <game> [options]`, `just shot <game> [scene] [--overview]` (pictures to open after any change a player can see), `just play <game> <script.json>`, `just art sprite|tileset|model|sfx|music <game> ...`, `just art --outdated <game>` (after editing a spec in `assets/source/`; a file it leaves alone was retouched by hand: ask the user, never force it), `just selftest`, `just version <game> <level>`, `just skills-add|update|install`.
+`just context`, `just setup` (the tools this Graft needs), `just game new <folder> [--gut <zip>]`, `just spec <game> ...`, `just test <game> [<code>]`, `just verify <game> [options]`, `just shot <game> [scene] [--overview] [--to <subject>]` (pictures to open after any change a player can see; the user finds them by subject in the Screenshots part of Game assets), `just play <game> <script.json>`, `just art sprite|tileset|model|sfx|music <game> ...`, `just art --outdated <game>` (after editing a spec in `assets/source/`; a file it leaves alone was retouched by hand: ask the user, never force it), `just selftest`, `just version <game> <level>`, `just skills-add|update|install`.
 
 ## Layout
 

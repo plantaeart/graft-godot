@@ -20,7 +20,8 @@
 				"tiles": "Tiles",
 				"sfx": "Sound effects",
 				"music": "Music",
-				"models": "Models"
+				"models": "Models",
+				"screenshots": "Screenshots"
 			},
 			"howMade": "How it was made",
 			"noSource": "No source spec was kept for this asset.",
@@ -37,13 +38,15 @@
 				"reseed": "Regenerate the {name} sound effect of the game {game} with a new seed, using the afe-godot-art skill, then import it again.",
 				"outdated": "Make the outdated {name} asset of the game {game} again from its edited source spec: first run `just art --outdated` on the game (afe-godot-art skill), ask me about anything it leaves alone, then import it again.",
 				"tweak": "I want to change the {name} asset of the game {game}. Use the afe-godot-art skill and ask me what to change.",
-				"use": "Use the {name} asset of the game {game} in a scene. The afe-godot-art skill tells how to import it."
+				"use": "Use the {name} asset of the game {game} in a scene. The afe-godot-art skill tells how to import it.",
+				"fixShot": "Look at the picture {name} of the game {game}: open it, tell me what looks wrong, fix it in the game, then take the same picture again and check it. The afe-godot-testing skill tells how."
 			},
 			"note": {
 				"asset": "Asset: {path}",
 				"folder": "Folder: {folder}",
 				"spec": "Source spec: {path}",
-				"more": "And {count} more, named in the message."
+				"more": "And {count} more, named in the message.",
+				"picture": "Picture: {path}"
 			},
 			"thisGame": "this game",
 			"asset": {
@@ -68,7 +71,26 @@
 				"regenerate": "Regenerate ({count})",
 				"tweak": "Tweak…",
 				"use": "Use in a scene",
-				"clear": "Clear"
+				"clear": "Clear",
+				"countFolded": "{count} selected, {folded} in folded parts"
+			},
+			"parts": {
+				"shown": "Shown parts",
+				"foldAll": "Fold all",
+				"unfoldAll": "Unfold all",
+				"hidden": "{count, plural, one {# part is hidden.} other {# parts are hidden.}}",
+				"hiddenOutdated": "{count, plural, one {# hidden asset is outdated.} other {# hidden assets are outdated.}}",
+				"showAll": "Show all parts",
+				"notKept": "AFE could not save which parts you folded or hid: this choice is lost when you leave the page."
+			},
+			"shots": {
+				"none": "No pictures of {game} yet. Ask the assistant to take screenshots of the game: they show here.",
+				"noFolder": "Not in a folder",
+				"truncated": "Only the {count} newest pictures are shown.",
+				"unlisted": "AFE could not list {folders}: too many files, or not readable. Ask the assistant to sort or remove old pictures.",
+				"ask": "Ask the assistant about {name}",
+				"menu": "Ask the assistant",
+				"fix": "Fix what looks wrong here"
 			}
 		},
 		"error": {

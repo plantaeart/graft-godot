@@ -1,12 +1,17 @@
 <script lang="ts">
-	// The assets of one game, by group, each with a preview. The one grid every placement of the module uses.
+	// The assets of one game, by part, each with a preview, then the pictures the assistant took of it. The one grid every placement of the module uses.
 	import { BaseAlert, BaseButton, BaseSpinner, type AfeContext } from '$afe';
 	import type { Snippet } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { ask } from '../../core/ask.ts';
 	import { manyMessage, type Action } from '../../core/prompts.ts';
 	import { countAssets, errorText, loadAssets, staleAssets, type Asset, type Loaded } from '../../core/assets.ts';
+	import { loadShots, type Shots } from '../../core/shots.ts';
+	import { parseView, SHOTS_PART, VIEW_COLLECTION, viewKey } from '../../core/view.ts';
 	import AssetCard from './asset-card.svelte';
+	import AssetPart from './asset-part.svelte';
+	import PartsMenu from './parts-menu.svelte';
+	import ShotCard from './shot-card.svelte';
 
 	// `picker` (the list of games) takes the place of the game's name in the header; `actions` come after the grid's own; `location` is the game's whole path.
 	let {
@@ -20,28 +25,96 @@
 		actions
 	}: { afe: AfeContext; root: string; folder: string; game: string; name: string; location?: string; picker?: Snippet; actions?: Snippet } = $props();
 
-	let loaded = $state<Loaded | null>(null);
+	let loaded = $state<(Loaded & { shots: Shots }) | null>(null);
 	let failure = $state('');
 	let loading = $state(false);
 	let seq = 0;
 
+	/** The parts the user folded or hid, as kept for the game shown (`kept`: which game, and the key of its row). */
+	const folded = new SvelteSet<string>();
+	const hidden = new SvelteSet<string>();
+	let kept = { place: '', key: '' };
+	let saving = Promise.resolve();
+
 	async function load() {
 		const mine = ++seq;
 		loading = true;
+		const list = (path: string) => afe.files.list(root, path);
+		const read = (path: string) => afe.files.read(root, path);
+		const place = location ?? `${root}:${game}`;
 		try {
-			const result = await loadAssets((path) => afe.files.list(root, path), game, (path) => afe.files.read(root, path));
-			if (mine === seq) [loaded, failure] = [result, ''];
+			const [assets, shots, view] = await Promise.all([
+				loadAssets(list, game, read),
+				loadShots(list, game),
+				kept.place === place ? null : loadView(read, place)
+			]);
+			if (mine !== seq) return;
+			if (view) {
+				kept = { place, key: view.key };
+				folded.clear();
+				hidden.clear();
+				for (const id of view.folded) folded.add(id);
+				for (const id of view.hidden) hidden.add(id);
+			}
+			[loaded, failure] = [{ ...assets, shots }, ''];
 		} catch (err) {
 			if (mine === seq) [loaded, failure] = [null, errorText(err, afe.t)];
 		} finally {
 			if (mine === seq) loading = false;
 		}
 	}
-	const all = $derived(loaded ? loaded.groups.flatMap((g) => g.assets) : []);
-	const stale = $derived(loaded ? staleAssets(loaded) : []);
+	async function loadView(read: (path: string) => Promise<string>, place: string) {
+		const key = await viewKey(read, game, place);
+		const row = await afe.data.get(VIEW_COLLECTION, key).catch(() => null);
+		return { key, ...parseView(row?.value) };
+	}
+	/** One write after the other, so the last choice is the one kept. */
+	function keep() {
+		const [key, value] = [kept.key, { folded: [...folded], hidden: [...hidden] }];
+		saving = saving
+			.then(() => afe.data.put(VIEW_COLLECTION, key, value))
+			.catch(() => afe.toast(afe.t('godot.assets.parts.notKept'), { tone: 'warning' }));
+	}
+	function put(ids: SvelteSet<string>, id: string, on: boolean) {
+		if (on) ids.add(id);
+		else ids.delete(id);
+		keep();
+	}
+	function foldAll(on: boolean) {
+		for (const id of foldable) {
+			if (on) folded.add(id);
+			else folded.delete(id);
+		}
+		keep();
+	}
+	function showAll() {
+		hidden.clear();
+		keep();
+	}
+	const shotsPart = (dir: string) => `${SHOTS_PART}/${dir}`;
+	const parts = $derived(
+		loaded
+			? [
+					...loaded.groups.map((g) => ({ id: g.id as string, title: afe.t(`godot.assets.groups.${g.id}`), count: g.assets.length })),
+					{ id: SHOTS_PART, title: afe.t('godot.assets.groups.screenshots'), count: `${loaded.shots.count}${loaded.shots.truncated ? '+' : ''}` }
+				]
+			: []
+	);
+	const hiddenParts = $derived(parts.filter((p) => hidden.has(p.id)).length);
+	const foldable = $derived([
+		...parts.filter((p) => !hidden.has(p.id)).map((p) => p.id),
+		...(loaded && !hidden.has(SHOTS_PART) ? loaded.shots.folders.map((f) => shotsPart(f.dir)) : [])
+	]);
+
+	/** The parts that show: a hidden part's assets are never selected, counted or sent; a folded part's are. */
+	const groups = $derived(loaded ? loaded.groups.filter((g) => !hidden.has(g.id)) : []);
+	const all = $derived(groups.flatMap((g) => g.assets));
+	const stale = $derived(all.filter((a) => a.stale));
+	const hiddenStale = $derived(loaded ? staleAssets(loaded).length - stale.length : 0);
 	const selected = new SvelteSet<string>();
 	/** A selected file that is gone after a refresh is no longer counted. */
 	const picked = $derived(all.filter((a) => selected.has(a.path)));
+	const pickedFolded = $derived(picked.filter((a) => a.group && folded.has(a.group)).length);
 	/** Only an asset with a source spec can be made again. */
 	const remakable = $derived(picked.filter((a) => a.source));
 
@@ -60,6 +133,8 @@
 	$effect(() => {
 		void [root, game];
 		selected.clear();
+		// The assets of the game before never show under the name of this one.
+		loaded = null;
 		void load();
 	});
 </script>
@@ -89,10 +164,26 @@
 	{:else if !loaded}
 		<p class="muted"><BaseSpinner /> {afe.t('godot.assets.loading')}</p>
 	{:else}
+		<div class="tools">
+			<PartsMenu {afe} {parts} {hidden} onshow={(id, on) => put(hidden, id, !on)} />
+			<BaseButton size="sm" onclick={() => foldAll(true)}>{afe.t('godot.assets.parts.foldAll')}</BaseButton>
+			<BaseButton size="sm" onclick={() => foldAll(false)}>{afe.t('godot.assets.parts.unfoldAll')}</BaseButton>
+			{#if hiddenParts}
+				<span class="muted">
+					{afe.t('godot.assets.parts.hidden', { count: hiddenParts })}
+					{#if hiddenStale}{afe.t('godot.assets.parts.hiddenOutdated', { count: hiddenStale })}{/if}
+				</span>
+				<BaseButton variant="quiet" size="sm" onclick={showAll}>{afe.t('godot.assets.parts.showAll')}</BaseButton>
+			{/if}
+		</div>
 		{#if loaded.truncated}<BaseAlert tone="info">{afe.t('godot.assets.truncated')}</BaseAlert>{/if}
 		{#if picked.length}
 			<div class="tools selection" role="group" aria-label={afe.t('godot.assets.select.bar')}>
-				<span role="status">{afe.t('godot.assets.select.count', { count: picked.length })}</span>
+				<span role="status">
+					{pickedFolded
+						? afe.t('godot.assets.select.countFolded', { count: picked.length, folded: pickedFolded })
+						: afe.t('godot.assets.select.count', { count: picked.length })}
+				</span>
 				<span class="grow"></span>
 				<BaseButton size="sm" disabled={!remakable.length} onclick={() => act('regenerate', remakable)}>
 					{afe.t('godot.assets.select.regenerate', { count: remakable.length })}
@@ -102,9 +193,13 @@
 				<BaseButton size="sm" variant="ghost" onclick={() => selected.clear()}>{afe.t('godot.assets.select.clear')}</BaseButton>
 			</div>
 		{/if}
-		{#each loaded.groups as group (group.id)}
-			<section aria-label={afe.t(`godot.assets.groups.${group.id}`)}>
-				<h4>{afe.t(`godot.assets.groups.${group.id}`)} <span class="muted">({group.assets.length})</span></h4>
+		{#each groups as group (group.id)}
+			<AssetPart
+				title={afe.t(`godot.assets.groups.${group.id}`)}
+				count={group.assets.length}
+				folded={folded.has(group.id)}
+				onfold={() => put(folded, group.id, !folded.has(group.id))}
+			>
 				<div class="cards">
 					{#each group.assets as asset (asset.path)}
 						<AssetCard
@@ -118,10 +213,38 @@
 						/>
 					{/each}
 				</div>
-			</section>
-		{:else}
-			<p class="muted">{afe.t('godot.assets.noAssets', { game: name })}</p>
+			</AssetPart>
 		{/each}
+		{#if !loaded.groups.length}<p class="muted">{afe.t('godot.assets.noAssets', { game: name })}</p>{/if}
+		{#if !hidden.has(SHOTS_PART)}
+			{@const { shots } = loaded}
+			<AssetPart
+				title={afe.t('godot.assets.groups.screenshots')}
+				count={parts[parts.length - 1].count}
+				folded={folded.has(SHOTS_PART)}
+				onfold={() => put(folded, SHOTS_PART, !folded.has(SHOTS_PART))}
+			>
+				{#if shots.truncated}<p class="muted">{afe.t('godot.assets.shots.truncated', { count: shots.count })}</p>{/if}
+				{#if shots.unlisted.length}
+					<BaseAlert tone="warning">{afe.t('godot.assets.shots.unlisted', { folders: shots.unlisted.join(', ') })}</BaseAlert>
+				{/if}
+				{#each shots.folders as { dir, shots: pictures } (dir)}
+					<AssetPart
+						sub
+						title={dir || afe.t('godot.assets.shots.noFolder')}
+						count={pictures.length}
+						folded={folded.has(shotsPart(dir))}
+						onfold={() => put(folded, shotsPart(dir), !folded.has(shotsPart(dir)))}
+					>
+						<div class="cards">
+							{#each pictures as shot (shot.path)}<ShotCard {afe} {root} {folder} game={name} {shot} />{/each}
+						</div>
+					</AssetPart>
+				{:else}
+					{#if !shots.unlisted.length}<p class="muted">{afe.t('godot.assets.shots.none', { game: name })}</p>{/if}
+				{/each}
+			</AssetPart>
+		{/if}
 	{/if}
 </div>
 
@@ -172,19 +295,14 @@
 	.grow {
 		flex: 1;
 	}
-	h3,
-	h4 {
+	h3 {
 		margin: 0;
 		color: var(--afe-fg);
 	}
 	.muted {
+		margin: 0;
 		color: var(--afe-muted);
 		font-weight: normal;
-	}
-	section {
-		display: flex;
-		flex-direction: column;
-		gap: var(--afe-space-3);
 	}
 	.cards {
 		display: grid;

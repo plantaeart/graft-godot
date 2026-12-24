@@ -1,3 +1,4 @@
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { expect, test } from 'vitest';
@@ -6,7 +7,7 @@ import AssetsBadge from '../../ui/components/assets-badge.svelte';
 import AssetsTool from '../../ui/components/assets-tool.svelte';
 import GamesPage from '../../ui/components/games-page.svelte';
 import { formatRecord, hashText, RECORD_NAME } from '../../.agents/skills/afe-godot-art/scripts/record.ts';
-import { makeGame, tempRoot, write } from '../support/game.ts';
+import { addShots, makeGame, tempRoot, write } from '../support/game.ts';
 import { fakeAfe } from './fake-afe.ts';
 
 const group = (name: string) => screen.getByRole('region', { name: new RegExp(`^${name}`) });
@@ -134,10 +135,10 @@ test('T-GODOT-ASSETS-CMP-007 the source spec is read only when opened and shown 
 	(afe as any).files.read = (r: string, p: string) => (reads.push(p), read(r, p));
 	render(GamesPage, { props: { afe } });
 	const coin = await screen.findByRole('article', { name: 'coin.wav' });
-	expect(reads).toEqual([]);
+	expect(reads).not.toContain('jump/assets/source/coin.sfx.json');
 	await u.click(within(coin).getByText('How it was made'));
 	await waitFor(() => expect(within(coin).getByLabelText('jump/assets/source/coin.sfx.json').textContent).toContain('"pickupCoin"'));
-	expect(reads).toEqual(['jump/assets/source/coin.sfx.json']);
+	expect(reads.filter((p) => p !== 'jump/project.godot')).toEqual(['jump/assets/source/coin.sfx.json']);
 	const tile = screen.getByRole('article', { name: 'ground.png' });
 	await u.click(within(tile).getByText('How it was made'));
 	expect(within(tile).getByText('No source spec was kept for this asset.')).toBeTruthy();
@@ -401,4 +402,189 @@ test('T-GODOT-ASSETS-CMP-021 Regenerate outdated on an edited sound asks to rebu
 	await u.click(await screen.findByRole('button', { name: 'Regenerate outdated (1)' }));
 	expect(fake.asked[0].text).toMatch(/^Make the outdated coin.wav asset of the game jump again from its edited source spec: first run `just art --outdated`/);
 	expect(fake.asked[0].text).not.toMatch(/seed/);
+});
+
+const part = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name} \\(`) });
+/** Its box in the Shown parts menu, which jsdom keeps closed (no role query finds it). */
+const tick = (name: string) => screen.getByLabelText<HTMLInputElement>(new RegExp(`^${name} \\(`));
+const cards = () => screen.queryAllByRole('article').map((el) => el.getAttribute('aria-label'));
+
+test('T-GODOT-ASSETS-CMP-026 a part folds and unfolds from its header with the keyboard, its count stays; Fold all and Unfold all do every part', async () => {
+	const u = userEvent.setup();
+	const games = tempRoot();
+	makeGame(games);
+	addShots(games, 'jump', { 'level-1/start.png': 10 });
+	render(GamesPage, { props: { afe: fakeAfe({ folders: { g1: games } }).afe } });
+	await screen.findByText('5 assets');
+	expect(part('Sprites').getAttribute('aria-expanded')).toBe('true');
+	part('Sprites').focus();
+	await u.keyboard('{Enter}');
+	expect(part('Sprites').getAttribute('aria-expanded')).toBe('false');
+	expect(part('Sprites').textContent).toMatch(/Sprites \(1\)/);
+	expect(cards()).not.toContain('hero_idle.png');
+	await u.keyboard(' ');
+	expect(cards()).toContain('hero_idle.png');
+	await u.click(screen.getByRole('button', { name: 'Fold all' }));
+	expect(cards()).toEqual([]);
+	await u.click(part('Screenshots'));
+	expect(part('level-1').getAttribute('aria-expanded')).toBe('false');
+	await u.click(screen.getByRole('button', { name: 'Unfold all' }));
+	expect(cards()).toEqual(['hero_idle.png', 'ground.png', 'coin.wav', 'theme.wav', 'crate.glb', 'start.png']);
+});
+
+test('T-GODOT-ASSETS-CMP-027 a hidden part is not shown, a line says how many are and how many outdated assets they hold, and one button shows them all again', async () => {
+	const u = userEvent.setup();
+	const games = tempRoot();
+	makeGame(games);
+	render(GamesPage, { props: { afe: fakeAfe({ folders: { g1: games } }).afe } });
+	await screen.findByText('5 assets');
+	expect(screen.queryByText(/hidden/)).toBeNull();
+	expect(tick('Sound effects').checked).toBe(true);
+	await u.click(tick('Sound effects'));
+	expect(screen.queryByRole('region', { name: 'Sound effects' })).toBeNull();
+	expect(screen.getByText('1 part is hidden.')).toBeTruthy();
+	await u.click(tick('Sprites'));
+	expect(screen.getByText('2 parts are hidden. 1 hidden asset is outdated.')).toBeTruthy();
+	expect(screen.queryByRole('button', { name: /Regenerate outdated/ })).toBeNull();
+	for (const name of ['Tiles', 'Music', 'Models', 'Screenshots']) await u.click(tick(name));
+	expect(screen.queryAllByRole('region')).toEqual([]);
+	expect(screen.queryByText(/No assets in/)).toBeNull();
+	expect(screen.queryByRole('button', { name: 'Select all' })).toBeNull();
+	await u.click(screen.getByRole('button', { name: 'Show all parts' }));
+	expect(screen.getAllByRole('region')).toHaveLength(6);
+	expect(tick('Sprites').checked).toBe(true);
+	expect(screen.queryByText(/hidden/)).toBeNull();
+});
+
+test('T-GODOT-ASSETS-CMP-028 Select all leaves hidden parts out and says how many are in folded ones; hiding a part takes its assets out of the selection', async () => {
+	const u = userEvent.setup();
+	const games = tempRoot();
+	makeGame(games);
+	addShots(games, 'jump', { 'a.png': 10 });
+	const fake = fakeAfe({ folders: { g1: games } });
+	render(GamesPage, { props: { afe: fake.afe } });
+	await screen.findByText('5 assets');
+	await u.click(tick('Music'));
+	await u.click(part('Models'));
+	await u.click(screen.getByRole('button', { name: 'Select all' }));
+	const bar = screen.getByRole('group', { name: 'Selected assets' });
+	expect(within(bar).getByText('4 selected, 1 in folded parts')).toBeTruthy();
+	await u.click(tick('Tiles'));
+	expect(within(bar).getByText('3 selected, 1 in folded parts')).toBeTruthy();
+	await u.click(within(bar).getByRole('button', { name: 'Use in a scene' }));
+	expect(fake.asked[0].text).toMatch(/: hero_idle\.png, coin\.wav, crate\.glb\./);
+	expect(fake.asked[0].note).not.toMatch(/ground|theme|a\.png/);
+});
+
+test('T-GODOT-ASSETS-CMP-029 folded and hidden parts are back after a reload, for that game alone, in the Dev chat too; nothing is written in the game', async () => {
+	const u = userEvent.setup();
+	const games = tempRoot();
+	for (const name of ['jump', 'dash']) {
+		makeGame(games, name);
+		write(games, { [`${name}/project.godot`]: `config/name="${name}"\n` });
+	}
+	addShots(games, 'jump', { 'level-1/a.png': 10 });
+	const folders = { g1: games };
+	const { rows, afe } = fakeAfe({ folders });
+	render(GamesPage, { props: { afe } });
+	await shown('dash');
+	await u.selectOptions(screen.getByRole('combobox', { name: 'Game' }), 'g1:jump');
+	await screen.findByRole('article', { name: 'a.png' });
+	await u.click(tick('Music'));
+	await u.click(part('Tiles'));
+	await u.click(part('level-1'));
+	const check = () => {
+		expect(tick('Music').checked).toBe(false);
+		expect(screen.queryByRole('region', { name: 'Music' })).toBeNull();
+		for (const name of ['Tiles', 'level-1']) expect(part(name).getAttribute('aria-expanded')).toBe('false');
+		expect(part('Sprites').getAttribute('aria-expanded')).toBe('true');
+	};
+	await waitFor(() => expect(rows.size).toBe(1));
+	await u.selectOptions(screen.getByRole('combobox', { name: 'Game' }), 'g1:dash');
+	await waitFor(() => expect(tick('Music').checked).toBe(true));
+	expect(part('Tiles').getAttribute('aria-expanded')).toBe('true');
+	cleanup();
+	render(GamesPage, { props: { afe: fakeAfe({ folders, rows }).afe } });
+	await shown('dash');
+	await u.selectOptions(screen.getByRole('combobox', { name: 'Game' }), 'g1:jump');
+	await waitFor(check);
+	cleanup();
+	render(AssetsTool, { props: { afe: fakeAfe({ folders: { chat: `${games}/jump` }, chatId: 'c1', rows }).afe } });
+	await screen.findByText('5 assets');
+	check();
+});
+
+test('T-GODOT-ASSETS-CMP-030 a hidden part that became empty and a remembered part that no longer exists are not counted; the part is still hidden when it comes back', async () => {
+	const u = userEvent.setup();
+	const games = tempRoot();
+	makeGame(games);
+	const rows = new Map<string, unknown>();
+	const fake = fakeAfe({ folders: { g1: games }, rows });
+	render(GamesPage, { props: { afe: fake.afe } });
+	await screen.findByText('5 assets');
+	await u.click(tick('Tiles'));
+	await waitFor(() => expect(rows.size).toBe(1));
+	const [key] = rows.keys();
+	rows.set(key, { hidden: ['tiles', 'gone'], folded: ['screenshots/gone', 'gone'] });
+	const tile = `${games}/jump/assets/tiles/ground.png`;
+	const bytes = readFileSync(tile);
+	rmSync(tile);
+	cleanup();
+	render(GamesPage, { props: { afe: fake.afe } });
+	await screen.findByText('4 assets');
+	expect(screen.queryByText(/hidden/)).toBeNull();
+	await u.click(part('Music')); // the choice that is kept next
+	writeFileSync(tile, bytes);
+	await u.click(screen.getByRole('button', { name: 'Refresh' }));
+	expect(await screen.findByText('1 part is hidden.')).toBeTruthy();
+	expect(tick('Tiles').checked).toBe(false);
+});
+
+test('T-GODOT-ASSETS-CMP-031 pictures show by folder, newest first, with their date; they are no assets: not counted, not selectable, never outdated', async () => {
+	const u = userEvent.setup();
+	const games = tempRoot();
+	makeGame(games);
+	const long = `${'very-long-name-'.repeat(12)}end.png`;
+	addShots(games, 'jump', { 'm.png': 10, 'photos/old.png': 20, 'photos/new.png': 86400 * 3, [`shots/deep/${long}`]: 50 });
+	const fake = fakeAfe({ folders: { g1: games }, labels: { g1: 'Games' } });
+	render(GamesPage, { props: { afe: fake.afe } });
+	await screen.findByText('5 assets');
+	const shots = group('Screenshots');
+	expect(part('Screenshots').textContent).toMatch(/\(4\)/);
+	expect(within(shots).getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual(['photos', 'shots/deep', 'Not in a folder']);
+	expect(within(shots).getAllByRole('article').map((a) => a.getAttribute('aria-label'))).toEqual(['new.png', 'old.png', long, 'm.png']);
+	expect(within(shots).getByRole('img', { name: 'new.png' }).getAttribute('src')).toBe('/files/g1/jump/test-results/photos/new.png');
+	expect(within(shots).getByRole('article', { name: 'new.png' }).textContent).toMatch(/Jan \d, 2026/);
+	expect(within(shots).queryByRole('checkbox')).toBeNull();
+	expect(within(shots).queryByText('source spec changed')).toBeNull();
+	await u.click(within(shots).getByRole('button', { name: 'Ask the assistant about new.png' }));
+	await u.click(within(shots).getByRole('menuitem', { name: 'Fix what looks wrong here' }));
+	expect(fake.asked[0].text).toMatch(/^Look at the picture new\.png of the game jump: .*afe-godot-testing/);
+	expect(fake.asked[0].note).toBe('Picture: jump/test-results/photos/new.png\nFolder: Games');
+	expect(fake.sent).toEqual([]);
+});
+
+test('T-GODOT-ASSETS-CMP-032 a game without pictures says how to get some, in English and in French, also when it has no assets', async () => {
+	const games = tempRoot();
+	write(games, { 'empty/project.godot': 'x' });
+	render(GamesPage, { props: { afe: fakeAfe({ folders: { g1: games } }).afe } });
+	expect(await screen.findByText(/No pictures of empty yet\. Ask the assistant to take screenshots/)).toBeTruthy();
+	expect(screen.getByText(/No assets in empty yet/)).toBeTruthy();
+	cleanup();
+	render(GamesPage, { props: { afe: fakeAfe({ folders: { g1: games }, locale: 'fr' }).afe } });
+	expect(await screen.findByText(/Pas encore d’images de empty\. Demandez à l’assistant/)).toBeTruthy();
+	expect(screen.getByRole('button', { name: 'Parties affichées' })).toBeTruthy();
+});
+
+test('T-GODOT-ASSETS-CMP-033 a choice AFE could not keep still holds on the page, and says so', async () => {
+	const u = userEvent.setup();
+	const games = tempRoot();
+	makeGame(games);
+	const { afe, toasts } = fakeAfe({ folders: { g1: games }, noSave: true });
+	render(GamesPage, { props: { afe } });
+	await screen.findByText('5 assets');
+	await u.click(part('Sprites'));
+	await waitFor(() => expect(toasts).toHaveLength(1));
+	expect(toasts[0]).toMatch(/could not save/);
+	expect(part('Sprites').getAttribute('aria-expanded')).toBe('false');
 });

@@ -38,6 +38,14 @@ export function makeGame(root: string, name = 'jump') {
 	);
 }
 
+/** Pictures of the game below its `test-results/` (path -> age, as `write`), next to files that are not pictures. */
+export function addShots(root: string, name: string, shots: Record<string, number>) {
+	const at = (rel: string) => `test-results/${rel}`;
+	const files = Object.fromEntries(Object.keys(shots).map((rel) => [at(rel), PNG]));
+	const ages = Object.fromEntries(Object.entries(shots).map(([rel, age]) => [at(rel), age]));
+	write(join(root, name), { [at('.gitignore')]: '*', [at('report.xml')]: '<x/>', ...files }, ages);
+}
+
 export const tempRoot = () => mkdtempSync(join(tmpdir(), 'godot-assets-'));
 
 class HttpError extends Error {

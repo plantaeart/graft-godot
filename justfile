@@ -79,14 +79,14 @@ art *args:
     #!/usr/bin/env bash
     bash '{{justfile_directory()}}/.agents/skills/afe-godot-art/scripts/art.sh' "$@"
 
-# Play a scripted session of a game headless: key, mouse and action steps, checks of node state (format in the afe-godot-testing skill); `--window` also writes its screenshots
+# Play a scripted session of a game headless: key, mouse and action steps, checks of node state (format in the afe-godot-testing skill); `--window` also writes its screenshots, `--to <subject>` in test-results/<subject>/
 [no-cd]
 [positional-arguments]
 play project script *args:
     #!/usr/bin/env bash
     bash '{{justfile_directory()}}/.agents/skills/afe-godot-testing/scripts/play.sh' "$@"
 
-# Pictures of a scene (default: the main one) in <game>/test-results/shots/, to open and check: the player's view and, with --overview, the whole scene from above. Drawn in a virtual display when there is one: `just shot <game> [scene] [--overview] [--wait seconds]`
+# Pictures of a scene (default: the main one) in <game>/test-results/<subject>/ (default: shots), to open and check: the player's view and, with --overview, the whole scene from above. Drawn in a virtual display when there is one: `just shot <game> [scene] [--overview] [--to level-1] [--wait seconds]`
 [no-cd]
 [positional-arguments]
 shot project *args:
