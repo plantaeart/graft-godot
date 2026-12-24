@@ -49,8 +49,8 @@
       "sourceType": "github"
     },
     "afe-godot-new": {
-      "commit": "ca2b2f7e913e2d64a75c4f85920b6be79ac17dec",
-      "computedHash": "96d24883e8942cb50ce4b4a37fc1886b01e88b386c9fe3089b438f860b673829",
+      "commit": "39e2093c483860a1c5a882b8cca5dc58b6e4d01a",
+      "computedHash": "1c71333de86f9f398c93f10a0834976913dbce73a5ffa6c0fbb80daa6976d27f",
       "installMode": "copy",
       "skillPath": "skills/domain/afe-godot-new/SKILL.md",
       "source": "plantaeart/afe-sanctuary-skills",
@@ -65,16 +65,16 @@
       "sourceType": "github"
     },
     "afe-godot-testing": {
-      "commit": "ca2b2f7e913e2d64a75c4f85920b6be79ac17dec",
-      "computedHash": "6c6b07f3a8b4ab5570387371c5489e57fde647c00c2ecd87472dc777fe92210b",
+      "commit": "39e2093c483860a1c5a882b8cca5dc58b6e4d01a",
+      "computedHash": "f3e52d045eb1dee1a3a3668329ceb606c8edd35398d84b74ba745fce785b7e6b",
       "installMode": "copy",
       "skillPath": "skills/domain/afe-godot-testing/SKILL.md",
       "source": "plantaeart/afe-sanctuary-skills",
       "sourceType": "github"
     },
     "afe-godot-verify": {
-      "commit": "ca2b2f7e913e2d64a75c4f85920b6be79ac17dec",
-      "computedHash": "80fb19b5672ac274b6449745a0c97a999a4b0ba787f66a2deadef0572e50399a",
+      "commit": "39e2093c483860a1c5a882b8cca5dc58b6e4d01a",
+      "computedHash": "3343bfe047f5e2df076ddb64fbeaafab191045a72c547209bfe6cc805baed2df",
       "installMode": "copy",
       "skillPath": "skills/domain/afe-godot-verify/SKILL.md",
       "source": "plantaeart/afe-sanctuary-skills",
@@ -121,8 +121,8 @@
       "sourceType": "github"
     },
     "afe-verify": {
-      "commit": "ca2b2f7e913e2d64a75c4f85920b6be79ac17dec",
-      "computedHash": "ae4852a139a37b4a4a1abe1b4b7a25f7fb8927203bd32ce0e9803c84e4ec4e08",
+      "commit": "39e2093c483860a1c5a882b8cca5dc58b6e4d01a",
+      "computedHash": "9bca839bb9616f61235ce0fa3516ba548e0db89564b4ed866504c66a220ab7a0",
       "installMode": "copy",
       "skillPath": "skills/core/afe-verify/SKILL.md",
       "source": "plantaeart/afe-sanctuary-skills",
