@@ -52,8 +52,8 @@ modules:
     label: { en: Game assets, fr: Ressources du jeu }
     icon: box
     description:
-      en: See the sprites, tiles, sounds, music and 3D models of your Godot games, how each was made, and ask the assistant to regenerate or use them
-      fr: Voyez les sprites, tuiles, sons, musiques et modèles 3D de vos jeux Godot, comment chacun a été fait, et demandez à l’assistant de les régénérer ou de les utiliser
+      en: See the sprites, tiles, sounds, music, 3D models and screenshots of your Godot games, how each asset was made, and ask the assistant to regenerate or use them
+      fr: Voyez les sprites, tuiles, sons, musiques, modèles 3D et captures d’écran de vos jeux Godot, comment chaque ressource a été faite, et demandez à l’assistant de les régénérer ou de les utiliser
     sidebar: games-page # the Games page: pick a game of the granted folder (no `chats:`: a page is not in a chat)
     layout: fill # the page takes the height of the main area; the grid scrolls inside
   - id: assets-chat

@@ -4,6 +4,12 @@ All notable changes to this Graft. Versions are git tags (`v1.2.3`), newest sect
 
 ## [Unreleased]
 
+- Fold any part of the Game assets page (Sprites, Tiles, Sound effects, Music, Models) from its title, or all of them with Fold all and Unfold all. The number of assets of a folded part stays in view.
+- Shown parts lists every part of the game with its count: untick the ones you do not need. A line says how many parts are hidden, and whether they hold outdated assets, with a button to show them all again. Select all and Regenerate outdated leave hidden parts out, and the selection says how many of its assets are in folded parts.
+- What you folded or hid is remembered for each game (by the name in its `project.godot`, so two copies of a game share it), on the page and in the Dev chat tool, also after a reload. It is yours alone, and nothing is written in the game.
+- New Screenshots part: the pictures the assistant took of your game (its `test-results/` folder), by subfolder and newest first, with their date. Click one to see it large, or use its ⋮ menu to ask the assistant to fix what looks wrong. The pictures you already have show too. They are not counted as assets.
+- The assistant sorts its pictures by subject: `just shot <game> --to level-1`, `just play … --window --to level-1`, or `"to": "level-1"` on one `screenshot` step, write to `test-results/level-1/`. Without a subject the folders are the same as before. The name of a `screenshot` step can no longer hold a folder.
+
 ## [0.10.0] - 2026-12-22
 
 - The assistant now looks at the game it built. After a change you can see, it takes pictures, opens them, lists what looks wrong (starting view, sky, lighting, scale, empty areas, cut or oversized text, overlaps), fixes it, and tells you which pictures it opened. It may say it could not look only when the machine has no display to draw in. Games made from now on carry this rule in their own `AGENTS.md`; add it to an older game by asking the assistant.

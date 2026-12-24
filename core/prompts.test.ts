@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import en from '../ui/locales/en.json' with { type: 'json' };
 import fr from '../ui/locales/fr.json' with { type: 'json' };
 import { makeAsset } from './assets.ts';
-import { actionMessage, manyMessage } from './prompts.ts';
+import { actionMessage, manyMessage, shotMessage } from './prompts.ts';
 
 const t = (key: string, v: Record<string, unknown> = {}) => {
 	const found = key.split('.').reduce<any>((o, k) => o?.[k], en);
@@ -48,4 +48,10 @@ test('a long selection keeps the note within what AFE takes, says how many paths
 	const paths = note.split('\n').filter((l) => l.startsWith('g/')).length;
 	assert.ok(paths > 10 && note.endsWith(`And ${200 - paths} more, named in the message.`));
 	assert.match(text, /, 199\.png/);
+});
+
+test('a picture goes back to the assistant with its path in the note, never as an asset to make again', () => {
+	const m = shotMessage(t, { path: 'g/test-results/level-1/start.png', name: 'start.png', size: 1, mtime: 1 }, 'g', 'Games');
+	assert.match(m.text, /^Look at the picture start\.png of the game g: .*afe-godot-testing/);
+	assert.equal(m.note, 'Picture: g/test-results/level-1/start.png\nFolder: Games');
 });
