@@ -4,6 +4,11 @@ All notable changes to this Graft. Versions are git tags (`v1.2.3`), newest sect
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-24
+
+- The skills are level again with their public source, [afe-sanctuary-skills](https://github.com/plantaeart/afe-sanctuary-skills), which now holds the pictures sorted by subject of the last version: updating the skills no longer undoes them.
+- Repaired in the gate skill `afe-verify`, for projects that use it with Playwright or Vitest: it now runs again the right failed tests when they come from an imported file or a group, and test files that failed as a whole.
+
 ## [0.11.0] - 2026-12-24
 
 - Fold any part of the Game assets page (Sprites, Tiles, Sound effects, Music, Models) from its title, or all of them with Fold all and Unfold all. The number of assets of a folded part stays in view.
