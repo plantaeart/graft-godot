@@ -4,6 +4,8 @@ All notable changes to this Graft. Versions are git tags (`v1.2.3`), newest sect
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-24
+
 - Fold any part of the Game assets page (Sprites, Tiles, Sound effects, Music, Models) from its title, or all of them with Fold all and Unfold all. The number of assets of a folded part stays in view.
 - Shown parts lists every part of the game with its count: untick the ones you do not need. A line says how many parts are hidden, and whether they hold outdated assets, with a button to show them all again. Select all and Regenerate outdated leave hidden parts out, and the selection says how many of its assets are in folded parts.
 - What you folded or hid is remembered for each game (by the name in its `project.godot`, so two copies of a game share it), on the page and in the Dev chat tool, also after a reload. It is yours alone, and nothing is written in the game.
