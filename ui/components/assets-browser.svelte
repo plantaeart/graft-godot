@@ -1,146 +1,137 @@
 <script lang="ts">
-	// Finds the games in the granted folders (`granted`) or in the open chat's project (`chat`), lets the user pick one and shows its grid.
+	// One folder at a time (the chat's project or a folder the user added): the user picks it, then a game inside it when it holds several.
 	import { BaseAlert, BaseButton, BaseSelect, BaseSpinner, type AfeContext } from '$afe';
-	import { basename, errorText, findGames, grantedRoots, join, statusOf } from '../../core/assets.ts';
+	import { untrack } from 'svelte';
+	import { basename, errorText, findGames, join, shownRoots, statusOf, tellApart } from '../../core/assets.ts';
 	import AssetsGrid from './assets-grid.svelte';
 
-	let { afe, source }: { afe: AfeContext; source: 'granted' | 'chat' } = $props();
+	let { afe }: { afe: AfeContext } = $props();
 
 	// AFE versions that can open the Graft's folder dialog from a module give `files.request`; older ones do not.
 	const request = $derived((afe.files as { request?: () => Promise<void> }).request);
 
-	/** `where`: what tells it from another game of the same name; `location`: its whole path, to show only (older AFE versions give none). */
-	type Game = { key: string; root: string; folder: string; path: string; name: string; where: string; location?: string };
-	let games = $state<Game[] | null>(null);
-	let noRoot = $state(false);
-	let failure = $state('');
+	// AFE versions that name a granted folder give `folder`, and newer ones its `path` (to show only); on older ones the label stands in.
+	type Root = { id: string; label: string; folder?: string; path?: string };
+	let roots = $state<Root[] | null>(null);
 	let picked = $state('');
-	/** The granted folders that hold no game: a game folder is one with a project.godot at its root. */
-	let withoutGame = $state<string[]>([]);
-	/** One line per folder that could not be read (gone, offline): the others still show their games. */
-	let unreadable = $state<string[]>([]);
+	/** What the folder `id` holds; `failure` when it could not be read (gone, offline). */
+	let scan = $state<{ id: string; games: string[]; failure: string; gone: boolean } | null>(null);
+	/** The game picked in a folder that holds several. */
+	let game = $state('');
+	let failure = $state('');
 
-	/** `known`: the games shown before a folder was asked for; one that is not among them is the new one, and is shown. */
-	async function discover(known?: Game[] | null) {
+	// Grows when a reply ends, which is when the assistant has changed files. A reply that runs does not hold the first load back.
+	let ended = $state(0);
+	$effect(() => {
+		const reaction = afe.mascot().reaction;
+		if (reaction && reaction.trigger !== 'working') ended = reaction.seq;
+	});
+
+	async function loadRoots() {
 		try {
-			// AFE versions that name a granted folder give `folder`; on older ones its label stands in.
-			const all: { id: string; label: string; folder?: string; path?: string }[] = await afe.files.roots();
-			const roots = source === 'chat' ? all.filter((r) => r.id === 'chat') : grantedRoots(all);
-			noRoot = roots.length === 0;
-			const found: Game[] = [];
-			const none: string[] = [];
-			const failed: string[] = [];
-			for (const r of roots) {
-				const folder = r.folder ?? r.label;
-				const sep = r.path?.includes('/') ? '/' : '\\';
-				let paths: string[];
-				try {
-					paths = (await findGames((path) => afe.files.list(r.id, path))).games;
-				} catch (err) {
-					failed.push(
-						statusOf(err) === '404'
-							? afe.t('godot.assets.folderGone', { folder })
-							: `${folder}: ${errorText(err, afe.t)}`
-					);
-					continue;
-				}
-				if (!paths.length) none.push(folder);
-				for (const path of paths) {
-					const location = r.path && path ? [r.path.endsWith(sep) ? r.path.slice(0, -1) : r.path, ...path.split('/')].join(sep) : r.path;
-					const where = location
-						? location.slice(0, location.lastIndexOf(sep)) || sep
-						: path
-							? join(folder, ...path.split('/').slice(0, -1))
-							: r.label;
-					found.push({ key: `${r.id}:${path}`, root: r.id, folder, path, name: basename(path) || folder, where, location });
-				}
-			}
-			withoutGame = none;
-			unreadable = failed;
-			games = found;
-			const added = known && found.find((g) => !known.some((k) => k.key === g.key));
-			picked = (added ?? found.find((g) => g.key === picked) ?? found[0])?.key ?? '';
+			const all: Root[] = shownRoots(await afe.files.roots());
+			roots = all;
+			if (!all.some((r) => r.id === picked)) picked = all[0]?.id ?? '';
+			failure = '';
 		} catch (err) {
 			failure = errorText(err, afe.t);
 		}
 	}
-	$effect(() => void discover());
+	$effect(() => {
+		void ended;
+		untrack(() => void loadRoots());
+	});
+
+	const root = $derived(roots?.find((r) => r.id === picked));
+	const folder = $derived(root ? (root.folder ?? root.label) : '');
+	$effect(() => {
+		const id = root?.id;
+		if (!root || !id) return;
+		let live = true;
+		untrack(() => findGames((path) => afe.files.list(id, path))).then(
+			({ games }) => {
+				if (live) scan = { id, games, failure: '', gone: false };
+			},
+			(err) => {
+				if (live) scan = { id, games: [], failure: errorText(err, afe.t), gone: statusOf(err) === '404' };
+			}
+		);
+		return () => (live = false);
+	});
+	/** Null while the picked folder is being read: what another folder holds never shows under its name. */
+	const found = $derived(scan?.id === picked ? scan : null);
+	const current = $derived(found?.games.includes(game) ? game : found?.games[0]);
+
+	const sep = $derived(root?.path?.includes('/') ? '/' : '\\');
+	const location = $derived(
+		root?.path && current ? [root.path.endsWith(sep) ? root.path.slice(0, -1) : root.path, ...current.split('/')].join(sep) : root?.path
+	);
+	const gameName = (path: string) => basename(path) || folder;
+
+	const folderOptions = $derived.by(() => {
+		const all = roots ?? [];
+		const parent = (path: string) => path.slice(0, path.lastIndexOf(path.includes('/') ? '/' : '\\')) || path.slice(0, 1);
+		const labels = tellApart(all.map((r) => ({ name: r.folder ?? r.label, where: r.path ? parent(r.path) : r.label })));
+		return all.map((r, i) => ({ value: r.id, label: labels[i], description: r.path }));
+	});
+	const gameOptions = $derived.by(() => {
+		const games = found?.games ?? [];
+		const labels = tellApart(games.map((path) => ({ name: gameName(path), where: join(folder, ...path.split('/').slice(0, -1)) })));
+		return games.map((path, i) => ({ value: path, label: labels[i] }));
+	});
 
 	async function addFolder() {
+		const known = new Set(roots?.map((r) => r.id));
 		await request?.call(afe.files);
-		const known = games;
-		games = null;
-		failure = '';
-		await discover(known);
+		await loadRoots();
+		picked = roots?.find((r) => !known.has(r.id))?.id ?? picked;
 	}
-	const current = $derived(games?.find((g) => g.key === picked));
-	/** Games of one name also say where they are, and get a number when that is the same too. */
-	const options = $derived.by(() => {
-		const all = games ?? [];
-		const tied = (names: string[], name: string) => names.filter((n) => n === name).length > 1;
-		const names = all.map((g) => g.name);
-		const placed = all.map((g) => (tied(names, g.name) ? `${g.name} (${g.where})` : g.name));
-		return all.map((g, i) => {
-			const label = placed[i];
-			return {
-				value: g.key,
-				label: tied(placed, label) ? `${label} ${placed.slice(0, i + 1).filter((n) => n === label).length}` : label,
-				description: g.location
-			};
-		});
-	});
 </script>
 
-{#snippet add()}
-	{#if source === 'granted' && request}
-		<BaseButton icon="plus" size="sm" onclick={() => void addFolder()}>{afe.t('godot.assets.addFolder')}</BaseButton>
-	{/if}
-{/snippet}
-{#snippet picker()}
-	<BaseSelect
-		label={afe.t('godot.assets.game')}
-		hideLabel
-		{options}
-		bind:value={picked}
-	/>
+{#snippet gamePicker()}
+	<BaseSelect label={afe.t('godot.assets.game')} hideLabel options={gameOptions} bind:value={() => current ?? '', (v) => (game = v)} />
 {/snippet}
 
 <div class="browser">
 	{#if failure}
 		<BaseAlert tone="danger">{failure}</BaseAlert>
-	{:else if games === null}
+	{:else if roots === null}
 		<p class="muted"><BaseSpinner /> {afe.t('godot.assets.loading')}</p>
 	{:else}
-		{#if noRoot}
-			<BaseAlert tone="info">
-				{afe.t(source === 'chat' ? 'godot.assets.noChat' : request ? 'godot.assets.noGrantAsk' : 'godot.assets.noGrant')}
-			</BaseAlert>
-			{#if source === 'granted' && request}
+		{#if !roots.length}
+			<BaseAlert tone="info">{afe.t(request ? 'godot.assets.noGrantAsk' : 'godot.assets.noGrant')}</BaseAlert>
+			{#if request}
 				<div><BaseButton icon="folder-open" onclick={() => void addFolder()}>{afe.t('godot.assets.chooseFolder')}</BaseButton></div>
 			{/if}
+		{:else}
+			<div class="bar">
+				<BaseSelect label={afe.t('godot.assets.folder')} hideLabel options={folderOptions} bind:value={picked} />
+				{#if request}
+					<BaseButton icon="plus" size="sm" onclick={() => void addFolder()}>{afe.t('godot.assets.addFolder')}</BaseButton>
+				{/if}
+			</div>
+			{#if !found}
+				<p class="muted"><BaseSpinner /> {afe.t('godot.assets.loading')}</p>
+			{:else if found.gone}
+				<BaseAlert tone="warning">{afe.t('godot.assets.folderGone', { folder })}</BaseAlert>
+			{:else if found.failure}
+				<BaseAlert tone="danger">{folder}: {found.failure}</BaseAlert>
+			{:else if current === undefined}
+				<BaseAlert tone="info">{afe.t('godot.assets.noAssetsHere')}</BaseAlert>
+			{:else}
+				<AssetsGrid
+					{afe}
+					root={picked}
+					{folder}
+					game={current}
+					name={gameName(current)}
+					{location}
+					turn={ended}
+					picker={found.games.length > 1 ? gamePicker : undefined}
+				/>
+			{/if}
 		{/if}
-		{#each unreadable as line, i (i)}<BaseAlert tone="warning">{line}</BaseAlert>{/each}
-		{#if current}
-			<AssetsGrid
-				{afe}
-				root={current.root}
-				folder={current.folder}
-				game={current.path}
-				name={current.name}
-				location={current.location}
-				picker={source === 'granted' || games.length > 1 ? picker : undefined}
-				actions={add}
-			/>
-		{/if}
-		{#if withoutGame.length && (source === 'granted' || !current)}
-			<BaseAlert tone="info">
-				{current
-					? afe.t('godot.assets.noProject', { folders: withoutGame.join(', ') })
-					: afe.t('godot.assets.noGames', { folder: withoutGame.join(', ') })}
-			</BaseAlert>
-		{/if}
-		{#if !current && !noRoot}<div>{@render add()}</div>{/if}
-		{#if source === 'granted' && !request}<p class="muted">{afe.t('godot.assets.addHint')}</p>{/if}
+		{#if !request}<p class="muted">{afe.t('godot.assets.addHint')}</p>{/if}
 	{/if}
 </div>
 
@@ -163,6 +154,12 @@
 			overflow: visible;
 			padding-inline-end: 0;
 		}
+	}
+	.bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--afe-space-2);
 	}
 	.muted {
 		color: var(--afe-muted);

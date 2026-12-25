@@ -9,12 +9,10 @@
 			"truncated": "Only the first assets of each folder are shown.",
 			"stale": "source spec changed",
 			"noAssets": "No assets in {game} yet. Ask the assistant to make a sprite, a sound or a model.",
-			"noGames": "No Godot game found in {folder}. A game is a folder with a project.godot file.",
-			"noGrant": "No games folder yet. Open the Grafts page, use the ⋮ menu of this Graft, choose Folders… and grant the folder that holds your games (read only is enough).",
-			"noGrantAsk": "No games folder yet. Choose the folder that holds your games (read only is enough).",
+			"noGrant": "No folder yet. Open the Grafts page, use the ⋮ menu of this Graft, choose Folders… and grant a folder with your games (read only is enough).",
+			"noGrantAsk": "No folder yet. Add a folder with your games (read only is enough).",
 			"folderGone": "The folder {folder} is not there any more. Put it back, or add another folder.",
-			"chooseFolder": "Choose the games folder",
-			"noChat": "This chat has no game folder to show yet.",
+			"chooseFolder": "Choose a folder",
 			"groups": {
 				"sprites": "Sprites",
 				"tiles": "Tiles",
@@ -53,9 +51,8 @@
 				"invalid": "This block needs a file path, such as assets/audio/sfx/coin.wav.",
 				"missing": "The file {path} is not there."
 			},
-			"addFolder": "Add games folder",
-			"addHint": "To add a game: Grafts page, ⋮ menu of this Graft, Folders…, then pick the folder of the game (the one with project.godot).",
-			"noProject": "No Godot project in {folders}. A game folder has a project.godot file at its root.",
+			"addFolder": "Add folder",
+			"addHint": "To add a folder: Grafts page, ⋮ menu of this Graft, Folders…, then pick the folder of a game (the one with project.godot) or one that holds several.",
 			"many": {
 				"regenerate": "Regenerate these {count} assets of the game {game} from their source specs (sound effects with a new seed), using the afe-godot-art skill, then import them again: {names}.",
 				"outdated": "Make these {count} outdated assets of the game {game} again from their edited source specs: first run `just art --outdated` on the game (afe-godot-art skill), ask me about anything it leaves alone, then import them again: {names}.",
@@ -91,7 +88,9 @@
 				"ask": "Ask the assistant about {name}",
 				"menu": "Ask the assistant",
 				"fix": "Fix what looks wrong here"
-			}
+			},
+			"folder": "Folder",
+			"noAssetsHere": "No assets here. A game is a folder with a project.godot file."
 		},
 		"error": {
 			"403": "AFE may not read this place: it is outside the granted folder.",

@@ -9,10 +9,15 @@ import GamesPage from '../../ui/components/games-page.svelte';
 import { formatRecord, hashText, RECORD_NAME } from '../../.agents/skills/afe-godot-art/scripts/record.ts';
 import { addShots, makeGame, tempRoot, write } from '../support/game.ts';
 import { fakeAfe } from './fake-afe.ts';
+import { reply } from './reply.svelte.ts';
 
 const group = (name: string) => screen.getByRole('region', { name: new RegExp(`^${name}`) });
-/** The game the dropdown shows. */
+/** The folder or game a dropdown shows. */
 const shown = (name: string) => screen.findByRole('option', { name, selected: true });
+/** The game shown when its folder holds no other. */
+const titled = (name: string) => screen.findByRole('heading', { name });
+const pick = (user: ReturnType<typeof userEvent.setup>, box: 'Folder' | 'Game', value: string) => user.selectOptions(screen.getByRole('combobox', { name: box }), value);
+const options = (box: 'Folder' | 'Game') => within(screen.getByRole('combobox', { name: box })).getAllByRole('option') as HTMLOptionElement[];
 const src = (el: HTMLElement) => el.getAttribute('src') ?? el.dataset.src;
 
 test('T-GODOT-ASSETS-CMP-001 the Games page lists the assets of a game by group, with previews served by afe.files.url', async () => {
@@ -20,7 +25,7 @@ test('T-GODOT-ASSETS-CMP-001 the Games page lists the assets of a game by group,
 	makeGame(games, 'jump');
 	const { afe } = fakeAfe({ folders: { g1: games }, labels: { g1: 'Games' } });
 	render(GamesPage, { props: { afe } });
-	await shown('jump');
+	await titled('jump');
 	expect(await screen.findByText('5 assets')).toBeTruthy();
 	expect(within(group('Sprites')).getByRole('img', { name: 'hero_idle.png' }).getAttribute('src')).toBe('/files/g1/jump/assets/sprites/hero_idle.png');
 	expect(within(group('Tiles')).getByRole('img', { name: 'ground.png' })).toBeTruthy();
@@ -33,7 +38,7 @@ test('T-GODOT-ASSETS-CMP-001 the Games page lists the assets of a game by group,
 	expect(within(screen.getByRole('article', { name: 'hero_idle.png' })).getByText('source spec changed')).toBeTruthy();
 });
 
-test('T-GODOT-ASSETS-CMP-002 several games get a picker; an empty game, no folder granted and a folder with no game each say so', async () => {
+test('T-GODOT-ASSETS-CMP-002 several games get a picker, and an empty game says so', async () => {
 	const u = userEvent.setup();
 	const games = tempRoot();
 	makeGame(games, 'jump');
@@ -41,20 +46,20 @@ test('T-GODOT-ASSETS-CMP-002 several games get a picker; an empty game, no folde
 	const { afe } = fakeAfe({ folders: { g1: games } });
 	render(GamesPage, { props: { afe } });
 	expect(await screen.findByText(/No assets in empty yet/)).toBeTruthy();
-	await u.selectOptions(screen.getByRole('combobox', { name: 'Game' }), 'g1:jump');
+	await pick(u, 'Game', 'jump');
 	expect(await screen.findByText('5 assets')).toBeTruthy();
 });
 
 test('T-GODOT-ASSETS-CMP-003 with no granted folder the page explains where to grant one', async () => {
 	render(GamesPage, { props: { afe: fakeAfe().afe } });
-	expect((await screen.findByText(/No games folder yet/)).textContent).toMatch(/Grafts page.*Folders…/);
+	expect((await screen.findByText(/No folder yet/)).textContent).toMatch(/Grafts page.*Folders…/);
 });
 
 test('T-GODOT-ASSETS-CMP-004 a granted folder with no game says so', async () => {
 	const dir = tempRoot();
 	write(dir, { 'notes/readme.txt': 'x' });
 	render(GamesPage, { props: { afe: fakeAfe({ folders: { g1: dir }, labels: { g1: 'Docs' } }).afe } });
-	expect(await screen.findByText('No Godot game found in Docs. A game is a folder with a project.godot file.')).toBeTruthy();
+	expect(await screen.findByText('No assets here. A game is a folder with a project.godot file.')).toBeTruthy();
 });
 
 test('T-GODOT-ASSETS-CMP-005 a refused or failing folder shows a readable message, not an exception', async () => {
@@ -67,26 +72,18 @@ test('T-GODOT-ASSETS-CMP-005 a refused or failing folder shows a readable messag
 	}
 });
 
-test('T-GODOT-ASSETS-CMP-019 a granted folder that is gone is named, the other games still show, and a folder can still be added', async () => {
+test('T-GODOT-ASSETS-CMP-019 a granted folder that is gone is named, the other folders still show, and a folder can still be added', async () => {
+	const u = userEvent.setup();
 	const games = tempRoot();
 	makeGame(games, 'jump');
 	const gone = `${tempRoot()}/gone`;
-	const request = async () => {};
-	const { unmount } = render(GamesPage, { props: { afe: fakeAfe({ folders: { g1: gone, g2: games }, labels: { g1: 'Old games', g2: 'Games' }, request }).afe } });
-	await shown('jump');
-	expect(screen.getByText('The folder Old games is not there any more. Put it back, or add another folder.')).toBeTruthy();
-	expect(screen.getByRole('button', { name: 'Add games folder' })).toBeTruthy();
-	unmount();
-	render(GamesPage, { props: { afe: fakeAfe({ folders: { g1: gone }, labels: { g1: 'Old games' }, request }).afe } });
-	expect(await screen.findByText(/The folder Old games is not there any more/)).toBeTruthy();
-	expect(screen.getByRole('button', { name: 'Add games folder' })).toBeTruthy();
-	expect(screen.queryByText(/No Godot game found/)).toBeNull();
-	cleanup();
-	// Two gone folders of one name, beside one with no game: each is told.
-	const empty = tempRoot();
-	render(GamesPage, { props: { afe: fakeAfe({ folders: { g1: gone, g2: gone, g3: empty }, labels: { g1: 'Games', g2: 'Games', g3: 'Docs' }, request }).afe } });
-	expect(await screen.findAllByText(/The folder Games is not there any more/)).toHaveLength(2);
-	expect(screen.getByText(/No Godot game found in Docs/)).toBeTruthy();
+	render(GamesPage, { props: { afe: fakeAfe({ folders: { g1: gone, g2: games }, labels: { g1: 'Old games', g2: 'New games' }, request: async () => {} }).afe } });
+	expect(await screen.findByText('The folder Old games is not there any more. Put it back, or add another folder.')).toBeTruthy();
+	expect(screen.getByRole('button', { name: 'Add folder' })).toBeTruthy();
+	expect(screen.queryByText(/No assets here/)).toBeNull();
+	await pick(u, 'Folder', 'g2');
+	await titled('jump');
+	expect(screen.queryByText(/is not there any more/)).toBeNull();
 });
 
 test('T-GODOT-ASSETS-CMP-006 an action asks to send a clean sentence naming the skill, the game and the asset, with the paths in the note; nothing is sent before the user confirms', async () => {
@@ -144,16 +141,46 @@ test('T-GODOT-ASSETS-CMP-007 the source spec is read only when opened and shown 
 	expect(within(tile).getByText('No source spec was kept for this asset.')).toBeTruthy();
 });
 
-test('T-GODOT-ASSETS-CMP-008 the toolbar tool shows the open chat project and says so when there is none', async () => {
+test('T-GODOT-ASSETS-CMP-008 the toolbar tool shows the project of a Dev chat first, and says so when there is no folder at all', async () => {
 	const project = tempRoot();
 	write(project, { 'project.godot': 'x', 'assets/audio/sfx/a.wav': 'RIFF' });
 	const { unmount } = render(AssetsTool, { props: { afe: fakeAfe({ folders: { chat: project }, labels: { chat: 'Chat folder' }, chatId: 'c1' }).afe } });
 	await screen.findByRole('heading', { name: 'Chat folder' });
+	await shown('Chat folder');
 	expect(src((await screen.findByRole('article', { name: 'a.wav' })).querySelector('audio')!)).toBe('/files/chat/assets/audio/sfx/a.wav');
-	expect(screen.queryByRole('combobox')).toBeNull();
+	expect(screen.queryByRole('combobox', { name: 'Game' })).toBeNull();
 	unmount();
 	render(AssetsTool, { props: { afe: fakeAfe().afe } });
-	expect(await screen.findByText('This chat has no game folder to show yet.')).toBeTruthy();
+	expect(await screen.findByText(/No folder yet/)).toBeTruthy();
+});
+
+test('T-GODOT-ASSETS-CMP-034 in a chat that is no Dev chat the tool shows the added folders and can add one', async () => {
+	const u = userEvent.setup();
+	const games = tempRoot();
+	makeGame(games, 'jump');
+	const folders: Record<string, string> = { g1: games };
+	const { afe } = fakeAfe({ folders, chatId: 'c1', names: { g1: 'mine', g2: 'blank' }, request: async () => void (folders.g2 = tempRoot()) });
+	render(AssetsTool, { props: { afe } });
+	await titled('jump');
+	expect(options('Folder').map((o) => o.textContent)).toEqual(['mine']);
+	await u.click(screen.getByRole('button', { name: 'Add folder' }));
+	await shown('blank');
+	expect(await screen.findByText(/No assets here/)).toBeTruthy();
+});
+
+test('T-GODOT-ASSETS-CMP-035 opened while a reply runs, the tool and the badge load at once, and read again when it ends', async () => {
+	const project = tempRoot();
+	makeGame(project, 'jump');
+	reply.reaction = { trigger: 'working', seq: 1 };
+	const { afe, badges } = fakeAfe({ folders: { chat: project }, chatId: 'c1', reaction: () => reply.reaction });
+	render(AssetsTool, { props: { afe } });
+	render(AssetsBadge, { props: { afe } });
+	await screen.findByText('5 assets');
+	await waitFor(() => expect(badges).toEqual([{ count: 1, tone: 'warning' }]));
+	write(project, { 'jump/assets/sprites/new.png': 'x' });
+	reply.reaction = { trigger: 'done', seq: 2 };
+	await screen.findByText('6 assets');
+	await waitFor(() => expect(badges).toHaveLength(2));
 });
 
 test('T-GODOT-ASSETS-CMP-009 the chat block shows one asset, defaults to the chat root, and survives odd props', async () => {
@@ -226,7 +253,7 @@ test('T-GODOT-ASSETS-CMP-018 Regenerate outdated asks for every outdated asset, 
 	expect(screen.queryByText('1 selected')).toBeNull();
 });
 
-test('T-GODOT-ASSETS-CMP-012 with an AFE that can ask for a folder, Add games folder asks and then shows the new game; when nothing was added the game shown stays', async () => {
+test('T-GODOT-ASSETS-CMP-012 adding a folder switches to it, also when it is empty; when nothing was added the folder shown stays', async () => {
 	const u = userEvent.setup();
 	const games = tempRoot();
 	makeGame(games, 'jump');
@@ -234,34 +261,43 @@ test('T-GODOT-ASSETS-CMP-012 with an AFE that can ask for a folder, Add games fo
 	const folders: Record<string, string> = { g1: games };
 	const { afe } = fakeAfe({
 		folders,
+		names: { g1: 'first', g2: 'blank', g3: 'more' },
 		request: async () => {
-			if (asked++) return;
-			const more = tempRoot();
-			makeGame(more, 'dash');
-			folders.g2 = more;
+			asked++;
+			if (asked === 1) folders.g2 = tempRoot();
+			if (asked === 2) {
+				const more = tempRoot();
+				makeGame(more, 'dash');
+				folders.g3 = more;
+			}
 		}
 	});
 	render(GamesPage, { props: { afe } });
-	await shown('jump');
-	await u.click(screen.getByRole('button', { name: 'Add games folder' }));
-	await waitFor(() => expect(asked).toBe(1));
-	await shown('dash');
-	await waitFor(() => expect(screen.getByRole('article', { name: 'coin.wav' }).querySelector('audio')!.getAttribute('src')).toBe('/files/g2/dash/assets/audio/sfx/coin.wav'));
-	await u.click(screen.getByRole('button', { name: 'Add games folder' }));
-	await waitFor(() => expect(asked).toBe(2));
-	await shown('dash');
+	await titled('jump');
+	const add = () => u.click(screen.getByRole('button', { name: 'Add folder' }));
+	await add();
+	await shown('blank');
+	expect(await screen.findByText(/No assets here/)).toBeTruthy();
+	expect(screen.queryByRole('article')).toBeNull();
+	await add();
+	await shown('more');
+	await titled('dash');
+	await waitFor(() => expect(screen.getByRole('article', { name: 'coin.wav' }).querySelector('audio')!.getAttribute('src')).toBe('/files/g3/dash/assets/audio/sfx/coin.wav'));
+	await add();
+	await waitFor(() => expect(asked).toBe(3));
+	await shown('more');
 });
 
 test('T-GODOT-ASSETS-CMP-013 with an AFE that cannot ask yet, the page says how to add a game and shows no button', async () => {
 	const games = tempRoot();
 	makeGame(games, 'jump');
 	render(GamesPage, { props: { afe: fakeAfe({ folders: { g1: games } }).afe } });
-	await shown('jump');
-	expect(screen.getByText(/To add a game: Grafts page.*Folders….*project\.godot/)).toBeTruthy();
-	expect(screen.queryByRole('button', { name: 'Add games folder' })).toBeNull();
+	await titled('jump');
+	expect(screen.getByText(/To add a folder: Grafts page.*Folders….*project\.godot/)).toBeTruthy();
+	expect(screen.queryByRole('button', { name: 'Add folder' })).toBeNull();
 });
 
-test('T-GODOT-ASSETS-CMP-016 with no granted folder and an AFE that can ask, one button chooses the games folder and the game then shows', async () => {
+test('T-GODOT-ASSETS-CMP-016 with no granted folder and an AFE that can ask, one button chooses a folder and the game then shows', async () => {
 	const u = userEvent.setup();
 	const folders: Record<string, string> = {};
 	const { afe } = fakeAfe({
@@ -273,97 +309,98 @@ test('T-GODOT-ASSETS-CMP-016 with no granted folder and an AFE that can ask, one
 		}
 	});
 	render(GamesPage, { props: { afe } });
-	expect((await screen.findByText(/No games folder yet/)).textContent).not.toMatch(/Grafts page/);
-	await u.click(screen.getByRole('button', { name: 'Choose the games folder' }));
-	await shown('jump');
+	expect((await screen.findByText(/No folder yet/)).textContent).not.toMatch(/Grafts page/);
+	await u.click(screen.getByRole('button', { name: 'Choose a folder' }));
+	await titled('jump');
 });
 
-test('T-GODOT-ASSETS-CMP-014 a granted folder that holds no game is named next to the games that were found', async () => {
+test('T-GODOT-ASSETS-CMP-014 each folder lists only what it holds, and an empty folder is selectable and says it has no assets', async () => {
+	const u = userEvent.setup();
 	const games = tempRoot();
 	makeGame(games, 'jump');
-	const docs = tempRoot();
-	write(docs, { 'notes/readme.txt': 'x' });
-	const { afe } = fakeAfe({ folders: { g1: games, g2: docs }, labels: { g1: 'Games', g2: 'Docs' } });
-	render(GamesPage, { props: { afe } });
-	await shown('jump');
-	expect(await screen.findByText('No Godot project in Docs. A game folder has a project.godot file at its root.')).toBeTruthy();
+	const other = tempRoot();
+	write(other, { 'dash/project.godot': 'x', 'dash/assets/audio/sfx/a.wav': 'RIFF' });
+	render(GamesPage, { props: { afe: fakeAfe({ folders: { g1: games, g2: other, g3: tempRoot() }, names: { g1: 'mine', g2: 'theirs', g3: 'blank' } }).afe } });
+	await titled('jump');
+	expect(options('Folder').map((o) => o.textContent)).toEqual(['mine', 'theirs', 'blank']);
+	await pick(u, 'Folder', 'g2');
+	await titled('dash');
+	await waitFor(() => expect(cards()).toEqual(['a.wav']));
+	await pick(u, 'Folder', 'g3');
+	expect(await screen.findByText('No assets here. A game is a folder with a project.godot file.')).toBeTruthy();
+	expect(cards()).toEqual([]);
 });
 
 test('T-GODOT-ASSETS-CMP-022 a granted folder goes by its own name, in the dropdown, the messages and the note for the assistant', async () => {
 	const u = userEvent.setup();
 	const games = tempRoot();
 	makeGame(games, 'x');
-	const fake = fakeAfe({
-		folders: { g1: `${games}/x`, g2: tempRoot(), g3: `${games}/gone` },
-		labels: { g1: 'Games', g2: 'Games', g3: 'Games' },
-		names: { g1: 'demo', g2: 'notes', g3: 'old' }
-	});
+	const fake = fakeAfe({ folders: { g1: `${games}/x`, g3: `${games}/gone` }, labels: { g1: 'Games', g3: 'Games' }, names: { g1: 'demo', g3: 'old' } });
 	render(GamesPage, { props: { afe: fake.afe } });
 	await shown('demo');
-	expect(screen.getByText(/^No Godot project in notes\./)).toBeTruthy();
-	expect(screen.getByText(/^The folder old is not there any more/)).toBeTruthy();
 	const tile = await screen.findByRole('article', { name: 'ground.png' });
 	await u.click(within(tile).getByRole('button', { name: 'Actions for ground.png' }));
 	await u.click(within(tile).getByRole('menuitem', { name: 'Use it in a scene' }));
 	expect(fake.asked[0].text).toMatch(/of the game demo in a scene/);
 	expect(fake.asked[0].note).toBe('Asset: assets/tiles/ground.png\nFolder: demo');
+	await pick(u, 'Folder', 'g3');
+	expect(await screen.findByText(/^The folder old is not there any more/)).toBeTruthy();
 	cleanup();
 	// An older AFE gives no folder name: the label stands in.
-	render(GamesPage, { props: { afe: fakeAfe({ folders: { g1: `${games}/x` }, labels: { g1: 'Games' } }).afe } });
-	await shown('Games');
+	render(GamesPage, { props: { afe: fakeAfe({ folders: { g1: `${games}/x` }, labels: { g1: 'Folder' } }).afe } });
+	await shown('Folder');
 });
 
-test('T-GODOT-ASSETS-CMP-023 games of one name are told apart in the dropdown, the others keep their plain name', async () => {
+test('T-GODOT-ASSETS-CMP-023 folders and games of one name are told apart, the others keep their plain name', async () => {
+	const u = userEvent.setup();
 	const games = tempRoot();
 	for (const path of ['a/demo', 'b/demo', 'dash']) makeGame(games, path);
 	const { afe } = fakeAfe({
 		folders: { g1: games, g2: `${games}/a/demo`, g3: `${games}/b/demo` },
-		labels: { g1: 'Games', g2: 'Games', g3: 'Games' },
+		labels: { g1: 'Folder', g2: 'Folder', g3: 'Folder' },
 		names: { g1: 'dev', g2: 'demo', g3: 'demo' }
 	});
 	render(GamesPage, { props: { afe } });
 	await shown('demo (dev/a)');
-	expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['demo (dev/a)', 'demo (dev/b)', 'dash', 'demo (Games) 1', 'demo (Games) 2']);
+	expect(options('Game').map((o) => o.textContent)).toEqual(['demo (dev/a)', 'demo (dev/b)', 'dash']);
+	expect(options('Folder').map((o) => o.textContent)).toEqual(['dev', 'demo (Folder) 1', 'demo (Folder) 2']);
+	await pick(u, 'Game', 'dash');
+	await shown('dash');
 });
 
-test('T-GODOT-ASSETS-CMP-024 the whole path of the selected game shows under the dropdown and on each option, with the separator of its root; without a path from AFE neither does', async () => {
+test('T-GODOT-ASSETS-CMP-024 the whole path of the selected game shows, and of each folder on its option, with the separator of its root; without a path from AFE neither does', async () => {
 	const u = userEvent.setup();
 	const games = tempRoot();
 	for (const path of ['2d/jump', 'dash']) makeGame(games, path);
-	const folders = { g1: games, g2: games, g3: `${games}/dash` };
-	const names = { g1: 'dev', g2: 'work', g3: 'solo' };
-	const { afe } = fakeAfe({ folders, names, paths: { g1: '/home/me/dev', g2: 'C:\\Users\\me\\work', g3: 'D:\\solo' } });
+	const folders = { g1: games, g2: games };
+	const names = { g1: 'dev', g2: 'work' };
+	const { afe } = fakeAfe({ folders, names, paths: { g1: '/home/me/dev', g2: 'C:\\Users\\me\\work' } });
 	render(GamesPage, { props: { afe } });
 	expect(await screen.findByText('/home/me/dev/2d/jump')).toBeTruthy();
-	expect(screen.getAllByRole('option').map((o) => o.title)).toEqual([
-		'/home/me/dev/2d/jump',
-		'/home/me/dev/dash',
-		'C:\\Users\\me\\work\\2d\\jump',
-		'C:\\Users\\me\\work\\dash',
-		'D:\\solo'
-	]);
-	await u.selectOptions(screen.getByRole('combobox', { name: 'Game' }), 'g2:2d/jump');
+	expect(options('Folder').map((o) => o.title)).toEqual(['/home/me/dev', 'C:\\Users\\me\\work']);
+	await pick(u, 'Folder', 'g2');
 	expect(await screen.findByText('C:\\Users\\me\\work\\2d\\jump')).toBeTruthy();
 	expect(screen.queryByText('/home/me/dev/2d/jump')).toBeNull();
 	cleanup();
 	const { container } = render(GamesPage, { props: { afe: fakeAfe({ folders, names }).afe } });
 	await screen.findByText('5 assets');
 	expect(container.querySelector('.path')).toBeNull();
-	expect(screen.getAllByRole('option').some((o) => o.hasAttribute('title'))).toBe(false);
+	expect(options('Folder').some((o) => o.hasAttribute('title'))).toBe(false);
 });
 
-test('T-GODOT-ASSETS-CMP-025 with their paths, games of one name are told apart by the folder they are in, with no number', async () => {
+test('T-GODOT-ASSETS-CMP-025 with their paths, folders of one name are told apart by the folder they are in, with no number', async () => {
 	const games = tempRoot();
-	for (const path of ['a/demo', 'b/demo', 'c/demo']) makeGame(games, path);
-	const { afe } = fakeAfe({
-		folders: { g1: `${games}/a/demo`, g2: `${games}/b/demo`, g3: `${games}/c`, g4: `${games}/a/demo` },
-		labels: { g1: 'Games (/a/demo)', g2: 'Games (/srv/b/demo)', g3: 'Games (c)', g4: 'Games (D:\\w\\demo)' },
-		names: { g1: 'demo', g2: 'demo', g3: 'c', g4: 'demo' },
-		paths: { g1: '/demo', g2: '/srv/b/demo', g3: '/srv/c', g4: 'D:\\w\\demo' }
+	render(GamesPage, {
+		props: {
+			afe: fakeAfe({
+				folders: { g1: games, g2: games, g3: games, g4: games },
+				names: { g1: 'demo', g2: 'demo', g3: 'demo', g4: 'demo' },
+				paths: { g1: '/demo', g2: '/srv/b/demo', g3: '/srv/c/demo', g4: 'D:\\w\\demo' }
+			}).afe
+		}
 	});
-	render(GamesPage, { props: { afe } });
 	await shown('demo (/)');
-	expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['demo (/)', 'demo (/srv/b)', 'demo (/srv/c)', 'demo (D:\\w)']);
+	expect(options('Folder').map((o) => o.textContent)).toEqual(['demo (/)', 'demo (/srv/b)', 'demo (/srv/c)', 'demo (D:\\w)']);
 });
 
 /** makeGame's game with a record of hero.json and coin.sfx.json, whose dates say the opposite of their contents: only the sound was edited. */
@@ -488,7 +525,7 @@ test('T-GODOT-ASSETS-CMP-029 folded and hidden parts are back after a reload, fo
 	const { rows, afe } = fakeAfe({ folders });
 	render(GamesPage, { props: { afe } });
 	await shown('dash');
-	await u.selectOptions(screen.getByRole('combobox', { name: 'Game' }), 'g1:jump');
+	await pick(u, 'Game', 'jump');
 	await screen.findByRole('article', { name: 'a.png' });
 	await u.click(tick('Music'));
 	await u.click(part('Tiles'));
@@ -500,13 +537,13 @@ test('T-GODOT-ASSETS-CMP-029 folded and hidden parts are back after a reload, fo
 		expect(part('Sprites').getAttribute('aria-expanded')).toBe('true');
 	};
 	await waitFor(() => expect(rows.size).toBe(1));
-	await u.selectOptions(screen.getByRole('combobox', { name: 'Game' }), 'g1:dash');
+	await pick(u, 'Game', 'dash');
 	await waitFor(() => expect(tick('Music').checked).toBe(true));
 	expect(part('Tiles').getAttribute('aria-expanded')).toBe('true');
 	cleanup();
 	render(GamesPage, { props: { afe: fakeAfe({ folders, rows }).afe } });
 	await shown('dash');
-	await u.selectOptions(screen.getByRole('combobox', { name: 'Game' }), 'g1:jump');
+	await pick(u, 'Game', 'jump');
 	await waitFor(check);
 	cleanup();
 	render(AssetsTool, { props: { afe: fakeAfe({ folders: { chat: `${games}/jump` }, chatId: 'c1', rows }).afe } });
