@@ -54,17 +54,16 @@ modules:
     description:
       en: See the sprites, tiles, sounds, music, 3D models and screenshots of your Godot games, how each asset was made, and ask the assistant to regenerate or use them
       fr: Voyez les sprites, tuiles, sons, musiques, modèles 3D et captures d’écran de vos jeux Godot, comment chaque ressource a été faite, et demandez à l’assistant de les régénérer ou de les utiliser
-    sidebar: games-page # the Games page: pick a game of the granted folder (no `chats:`: a page is not in a chat)
+    sidebar: games-page # the Games page: pick a folder, then a game inside it
     layout: fill # the page takes the height of the main area; the grid scrolls inside
   - id: assets-chat
     label: { en: Game assets, fr: Ressources du jeu }
     icon: box
     description:
-      en: In a Dev chat, the assets of its game in the Toolbox, with the number of outdated ones (source spec changed since) on the tab
-      fr: Dans une conversation Dev, les ressources de son jeu dans la boîte à outils, avec le nombre de ressources obsolètes (spécification source modifiée depuis) sur l’onglet
-    toolbar: assets-tool # the same grid for the open chat's game
-    toolbar-badge: assets-badge # runs out of sight: the number of outdated assets on the tool's tab
-    chats: [dev]
+      en: The assets of your games beside any chat, folder by folder. In a Dev chat, the tab shows the number of outdated assets of its project (source spec changed since)
+      fr: Les ressources de vos jeux à côté de toute conversation, dossier par dossier. Dans une conversation Dev, l’onglet affiche le nombre de ressources obsolètes de son projet (spécification source modifiée depuis)
+    toolbar: assets-tool # the same as the page, with the open Dev chat's project among the folders
+    toolbar-badge: assets-badge # runs out of sight: the number of outdated assets of the chat's project on the tool's tab
   - id: assets-asset
     label: { en: Game asset, fr: Ressource du jeu }
     icon: box
@@ -73,8 +72,8 @@ modules:
       fr: Une ressource d’un jeu montrée dans une réponse, avec son aperçu et ses actions
     chat-data-show: assets-asset # an afe:graft-godot/assets-asset block with {"path": "assets/audio/sfx/coin.wav"}
 
-# The Games page reads the folder that holds the user's games (read only); the toolbar tool and its badge read the open Dev chat's project.
+# The page and the toolbar tool read the folders the user added (read only); the tool and its badge also read the open Dev chat's project.
 files:
   chat: read
   ask:
-    - { label: Games, mode: read }
+    - { label: Folder, mode: read }

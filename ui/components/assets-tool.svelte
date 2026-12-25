@@ -5,4 +5,4 @@
 	let { afe }: { props?: Record<string, unknown>; afe: AfeContext } = $props();
 </script>
 
-<AssetsBrowser {afe} source="chat" />
+<AssetsBrowser {afe} />

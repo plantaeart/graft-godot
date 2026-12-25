@@ -7,7 +7,7 @@ Build Godot games with an agent, from the idea to the release. This folder is a 
 - **No server to run**: everything uses the `godot` command line and scripts. No editor has to be open and no MCP server is needed; you open Godot to play the game.
 - **Assets as code**: pixel-art sprites, tilesets, frame animations, 3D models from primitives, sound effects and music loops are written as specs and rendered by `just art`, free and deterministic (same spec, same bytes). Edit a spec and `just art --outdated <game>` makes again what changed, and only that; a file you retouched by hand is named, never overwritten.
 - **Playtests without a window**: `just play` runs a scripted session of the game (key, mouse and action input, waits, checks of node state) headless.
-- **See the assets in AFE**: a Games page and a Dev chat tool show every sprite, tile, sound, music and 3D model of your games and how each was made; select one or several to regenerate, tweak or use them, and the tool's tab counts the outdated ones. Fold the parts you do not need or leave them out with **Shown parts**: AFE remembers it for each game. The **Screenshots** part holds the pictures the assistant took of the game, by subject and newest first.
+- **See the assets in AFE**: a Games page and a tool beside any chat show, folder by folder, every sprite, tile, sound, music and 3D model of your games and how each was made; select one or several to regenerate, tweak or use them, and the tool's tab counts the outdated ones. Fold the parts you do not need or leave them out with **Shown parts**: AFE remembers it for each game. The **Screenshots** part holds the pictures the assistant took of the game, by subject and newest first.
 - **The assistant sees the game**: `just shot <game> [scene] --overview` writes the player's view and the whole scene from above as PNG files, in a virtual display when there is one. The gate takes them too, and the assistant opens them, lists what looks wrong and fixes it before it hands over.
 
 The first focus is 2D pixel art; 3D models are low-poly props and blockouts.
@@ -28,7 +28,7 @@ A recent Godot on the `PATH` (observed on 4.8; the game targets the version of t
 ### AFE
 
 1. `afe --default-graft .` in this folder, or `afe add .` in your AFE.
-2. Optional, for the Game assets page: on the Grafts page open this Graft's ⋮ menu, **Folders…**, and grant the folder that holds your games (read only). The page then lists your games and their assets; in a Dev chat the Toolbox shows the same for the chat's game.
+2. Optional, to see assets: in Game assets (the page, or the tool beside any chat) press **Add folder** and pick a game's folder, or one that holds several (read only). Pick a folder to see its assets; in a Dev chat its project is one of the folders.
 3. Start a **Dev** chat on an empty folder for a new game, or on the game's folder (Browse…): the game is that folder. The chat has to run on your own computer (the desktop app or a connected runner), where `godot` and your folder are. The prompt cards of the home screen start the three jobs: a new game, a feature, a check.
 
 ## The loop

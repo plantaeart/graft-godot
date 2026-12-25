@@ -23,7 +23,8 @@
 			try {
 				const [found, roots] = await Promise.all([loadAsset((x) => afe.files.list(r, x), p, (x) => afe.files.read(r, x)), afe.files.roots()]);
 				if (!live) return;
-				folder = roots.find((x) => x.id === r)?.label ?? r;
+				const at: { label: string; folder?: string } | undefined = roots.find((x) => x.id === r);
+				folder = at?.folder ?? at?.label ?? r;
 				[asset, phase] = [found, found ? 'loading' : 'missing'];
 			} catch (err) {
 				if (!live) return;

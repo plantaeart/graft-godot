@@ -1,16 +1,19 @@
 <script lang="ts">
-	// Draws nothing: AFE runs it while a Dev chat is open, to keep the number of outdated assets on the Game assets tab.
+	// Draws nothing: AFE runs it while a chat is open, to keep the number of outdated assets on the Game assets tab.
 	import type { AfeContext } from '$afe';
 	import { findGames, loadAssets, staleAssets } from '../../core/assets.ts';
 
 	let { afe }: { props?: Record<string, unknown>; afe: AfeContext } = $props();
 
-	const reaction = $derived(afe.mascot().reaction);
-	// Counted when the chat opens and again when a reply ends: that is when the assistant has changed files.
-	const turn = $derived(reaction?.trigger === 'working' ? null : (reaction?.seq ?? 0));
+	// Counted when the chat opens (also while a reply runs) and again when a reply ends: that is when the assistant has changed files.
+	let ended = $state(0);
+	$effect(() => {
+		const reaction = afe.mascot().reaction;
+		if (reaction && reaction.trigger !== 'working') ended = reaction.seq;
+	});
 
 	$effect(() => {
-		if (turn === null) return;
+		void ended;
 		let live = true;
 		(async () => {
 			let count = 0;

@@ -1,7 +1,7 @@
 <script lang="ts">
 	// The assets of one game, by part, each with a preview, then the pictures the assistant took of it. The one grid every placement of the module uses.
 	import { BaseAlert, BaseButton, BaseSpinner, type AfeContext } from '$afe';
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { ask } from '../../core/ask.ts';
 	import { manyMessage, type Action } from '../../core/prompts.ts';
@@ -13,7 +13,7 @@
 	import PartsMenu from './parts-menu.svelte';
 	import ShotCard from './shot-card.svelte';
 
-	// `picker` (the list of games) takes the place of the game's name in the header; `actions` come after the grid's own; `location` is the game's whole path.
+	// `picker` (the list of games) takes the place of the game's name in the header; `location` is the game's whole path; `turn` grows when a reply ends, to read the files again.
 	let {
 		afe,
 		root,
@@ -21,9 +21,9 @@
 		game,
 		name,
 		location,
-		picker,
-		actions
-	}: { afe: AfeContext; root: string; folder: string; game: string; name: string; location?: string; picker?: Snippet; actions?: Snippet } = $props();
+		turn = 0,
+		picker
+	}: { afe: AfeContext; root: string; folder: string; game: string; name: string; location?: string; turn?: number; picker?: Snippet } = $props();
 
 	let loaded = $state<(Loaded & { shots: Shots }) | null>(null);
 	let failure = $state('');
@@ -130,12 +130,20 @@
 		void act('outdated', stale);
 	}
 
+	const gameAt = $derived(`${root}:${game}`);
+	let shownAt = '';
 	$effect(() => {
-		void [root, game];
-		selected.clear();
-		// The assets of the game before never show under the name of this one.
-		loaded = null;
-		void load();
+		void turn;
+		const next = gameAt;
+		untrack(() => {
+			// The assets of the game before never show under the name of this one; a refresh of the same game keeps what is selected.
+			if (next !== shownAt) {
+				shownAt = next;
+				selected.clear();
+				loaded = null;
+			}
+			void load();
+		});
 	});
 </script>
 
@@ -155,7 +163,6 @@
 			{#if picked.length < all.length}
 				<BaseButton size="sm" onclick={() => choose(all)}>{afe.t('godot.assets.select.all')}</BaseButton>
 			{/if}
-			{@render actions?.()}
 			<BaseButton variant="ghost" size="sm" icon="refresh-cw" label={afe.t('godot.assets.refresh')} onclick={load} />
 		</div>
 	</div>

@@ -14,7 +14,7 @@ export function text(key: string, values: Record<string, unknown> = {}, catalogu
 		.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? ''));
 }
 
-export function fakeAfe(options: { folders?: Record<string, string>; labels?: Record<string, string>; names?: Record<string, string>; paths?: Record<string, string>; chatId?: string; fail?: { status?: number }; request?: () => Promise<void>; noConfirm?: boolean; cancel?: boolean; rows?: Map<string, unknown>; noSave?: boolean; locale?: 'en' | 'fr' } = {}) {
+export function fakeAfe(options: { folders?: Record<string, string>; labels?: Record<string, string>; names?: Record<string, string>; paths?: Record<string, string>; chatId?: string; fail?: { status?: number }; request?: () => Promise<void>; noConfirm?: boolean; cancel?: boolean; rows?: Map<string, unknown>; noSave?: boolean; locale?: 'en' | 'fr'; reaction?: () => { trigger: string; seq: number } | null } = {}) {
 	const sent: { text: string; note?: string }[] = [];
 	const asked: { text: string; note?: string }[] = [];
 	const badges: unknown[] = [];
@@ -44,7 +44,7 @@ export function fakeAfe(options: { folders?: Record<string, string>; labels?: Re
 				rows.set(`${collection}/${key}`, value);
 			}
 		},
-		mascot: () => ({ reaction: null }),
+		mascot: () => ({ reaction: options.reaction?.() ?? null }),
 		badge: (b: unknown) => void badges.push(b),
 		files: { ...filesOver(options.folders ?? {}, options.labels, fail, options.names, options.paths), ...(options.request ? { request: options.request } : {}) }
 	};

@@ -4,6 +4,11 @@ All notable changes to this Graft. Versions are git tags (`v1.2.3`), newest sect
 
 ## [Unreleased]
 
+- Game assets now goes folder by folder: pick a folder, then the game when the folder holds several. A folder with no game in it, also an empty one, can be picked and says there are no assets there.
+- The Game assets tool is in every chat, no longer only in Dev chats: it lists the folders you added, and in a Dev chat its project too. **Add folder** is in both the tool and the page, and shows the folder you just added.
+- The folders are no longer called games folders. Folders you granted before stay and work as they did; in this Graft's **Folders…** window they are listed under other folders.
+- Repaired: opened while a reply was running, the number of outdated assets waited for the reply to end. It and the tool now load at once, and the tool reads the files again when a reply ends.
+
 ## [0.12.0] - 2026-12-24
 
 - The skills are level again with their public source, [afe-sanctuary-skills](https://github.com/plantaeart/afe-sanctuary-skills), which now holds the pictures sorted by subject of the last version: updating the skills no longer undoes them.

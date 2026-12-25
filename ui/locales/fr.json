@@ -9,12 +9,10 @@
 			"truncated": "Seules les premières ressources de chaque dossier sont affichées.",
 			"stale": "spécification modifiée",
 			"noAssets": "Pas encore de ressources dans {game}. Demandez à l’assistant de créer un sprite, un son ou un modèle.",
-			"noGames": "Aucun jeu Godot trouvé dans {folder}. Un jeu est un dossier qui contient un fichier project.godot.",
-			"noGrantAsk": "Aucun dossier de jeux pour l’instant. Choisissez le dossier qui contient vos jeux (la lecture seule suffit).",
+			"noGrantAsk": "Aucun dossier pour l’instant. Ajoutez un dossier contenant vos jeux (la lecture seule suffit).",
 			"folderGone": "Le dossier {folder} n’existe plus. Remettez-le en place, ou ajoutez un autre dossier.",
-			"chooseFolder": "Choisir le dossier de jeux",
-			"noGrant": "Aucun dossier de jeux pour l’instant. Ouvrez la page Grafts, utilisez le menu ⋮ de ce Graft, choisissez Dossiers… et accordez le dossier qui contient vos jeux (la lecture seule suffit).",
-			"noChat": "Cette conversation n’a pas encore de dossier de jeu à afficher.",
+			"chooseFolder": "Choisir un dossier",
+			"noGrant": "Aucun dossier pour l’instant. Ouvrez la page Grafts, utilisez le menu ⋮ de ce Graft, choisissez Dossiers… et accordez un dossier contenant vos jeux (la lecture seule suffit).",
 			"groups": {
 				"sprites": "Sprites",
 				"tiles": "Tuiles",
@@ -53,9 +51,8 @@
 				"invalid": "Ce bloc a besoin d’un chemin de fichier, comme assets/audio/sfx/coin.wav.",
 				"missing": "Le fichier {path} n’existe pas."
 			},
-			"addFolder": "Ajouter un dossier de jeu",
-			"addHint": "Pour ajouter un jeu : page Grafts, menu ⋮ de ce Graft, Dossiers…, puis choisissez le dossier du jeu (celui qui contient project.godot).",
-			"noProject": "Aucun projet Godot dans {folders}. Un dossier de jeu a un fichier project.godot à sa racine.",
+			"addFolder": "Ajouter un dossier",
+			"addHint": "Pour ajouter un dossier : page Grafts, menu ⋮ de ce Graft, Dossiers…, puis choisissez le dossier d’un jeu (celui qui contient project.godot) ou un dossier qui en contient plusieurs.",
 			"many": {
 				"regenerate": "Régénère ces {count} ressources du jeu {game} à partir de leurs spécifications sources (les effets sonores avec une nouvelle graine), avec la compétence afe-godot-art, puis réimporte-les : {names}.",
 				"outdated": "Refais ces {count} ressources obsolètes du jeu {game} à partir de leurs spécifications sources modifiées : lance d’abord `just art --outdated` sur le jeu (compétence afe-godot-art), demande-moi quoi faire de ce qu’il laisse de côté, puis réimporte-les : {names}.",
@@ -91,7 +88,9 @@
 				"ask": "Demander à l’assistant à propos de {name}",
 				"menu": "Demander à l’assistant",
 				"fix": "Corriger ce qui ne va pas ici"
-			}
+			},
+			"folder": "Dossier",
+			"noAssetsHere": "Aucune ressource ici. Un jeu est un dossier qui contient un fichier project.godot."
 		},
 		"error": {
 			"403": "AFE ne peut pas lire cet endroit : il est en dehors du dossier accordé.",

@@ -197,8 +197,16 @@ export async function loadAsset(list: List, path: string, read: Read): Promise<A
 	return asset;
 }
 
-/** The roots the user granted: not `own`, not `chat`. */
-export const grantedRoots = <R extends { id: string }>(roots: R[]) => roots.filter((r) => r.id !== 'own' && r.id !== 'chat');
+/** The roots whose folders are listed: the chat's project and the folders the user granted, not the Graft's private `own`. */
+export const shownRoots = <R extends { id: string }>(roots: R[]) => roots.filter((r) => r.id !== 'own');
+
+/** A label for each item of a list: its name, plus `where` it is when the name is shared, plus a number when that is shared too. */
+export function tellApart(items: { name: string; where: string }[]): string[] {
+	const tied = (all: string[], one: string) => all.filter((x) => x === one).length > 1;
+	const names = items.map((i) => i.name);
+	const placed = items.map((i) => (tied(names, i.name) ? `${i.name} (${i.where})` : i.name));
+	return placed.map((label, i) => (tied(placed, label) ? `${label} ${placed.slice(0, i + 1).filter((p) => p === label).length}` : label));
+}
 
 /** The HTTP status of a failed `afe.files` call (AFE's rejection carries `status`), as text. */
 export const statusOf = (err: unknown): string => String((err as { status?: unknown } | null)?.status ?? '');
