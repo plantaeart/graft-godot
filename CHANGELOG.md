@@ -4,6 +4,11 @@ All notable changes to this Graft. Versions are git tags (`v1.2.3`), newest sect
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-26
+
+- Safer installs: the asset tools (jsfxr, three.js, gltf-transform) are now installed without running any package's install scripts, and the skills commands run one exact version of the `skills` CLI instead of the latest.
+- New `afe-graft-security` skill: how to write skills and scripts that pass AFE's safety check.
+
 ## [0.13.0] - 2026-12-25
 
 - Game assets now goes folder by folder: pick a folder, then the game when the folder holds several. A folder with no game in it, also an empty one, can be picked and says there are no assets there.

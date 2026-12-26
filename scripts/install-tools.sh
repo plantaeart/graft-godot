@@ -9,11 +9,11 @@ failed=0
 # package@version:cache folder:package name
 for p in jsfxr@1.4.1:jsfxr:jsfxr three@0.188.0:model:three @gltf-transform/core@4.5.1:model:@gltf-transform/core @gltf-transform/functions@4.5.1:model:@gltf-transform/functions; do
 	pkg=${p%%:*}; rest=${p#*:}; dir=${rest%%:*}; name=${rest#*:}
-	[ -d ".cache/$dir/node_modules/$name" ] || npm install --silent --no-audit --no-fund --prefix ".cache/$dir" "$pkg" >/dev/null 2>&1
+	[ -d ".cache/$dir/node_modules/$name" ] || npm install --ignore-scripts --silent --no-audit --no-fund --prefix ".cache/$dir" "$pkg" >/dev/null 2>&1
 	if [ -d ".cache/$dir/node_modules/$name" ]; then
 		echo "${ok}ok${off}      $name (.cache/$dir)"
 	else
-		echo "${bad}MISSING${off} $name (npm install --prefix .cache/$dir $pkg)"
+		echo "${bad}MISSING${off} $name (npm install --ignore-scripts --prefix .cache/$dir $pkg)"
 		failed=1
 	fi
 done
