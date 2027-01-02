@@ -4,6 +4,14 @@ All notable changes to this Graft. Versions are git tags (`v1.2.3`), newest sect
 
 ## [Unreleased]
 
+### Added
+
+- Quick tools on AFE's start screen: Make art or sound.
+
+### Changed
+
+- `afe.yaml` names no AFE version: this Graft has its own.
+
 ## [0.13.1] - 2026-12-26
 
 - Safer installs: the asset tools (jsfxr, three.js, gltf-transform) are now installed without running any package's install scripts, and the skills commands run one exact version of the `skills` CLI instead of the latest.

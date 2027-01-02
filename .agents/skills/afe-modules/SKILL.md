@@ -8,7 +8,7 @@ description: Use when creating, changing, turning on/off or showing an Agent-For
 A module is a named piece of the AFE screen (AFE is the chat UI users run on top of their Grafts; this Graft may list some for everyone, and people add their own too). This folder is a Graft with an `afe.yaml` (its UI part): `afe.yaml` at its root, components in `ui/components/<name>.svelte`, their texts in `ui/locales/<locale>.json`. A module can appear in up to six places:
 
 - `sidebar`: an entry in the sidebar that opens a full page (a Sidebar Module).
-- `quick-tools`: a part of the Quick tools area of the home screen. The area shows the built-in Quick tools (the user's own and this Graft's `cards`) first, then each turned-on module with a `quick-tools` component, in `modules:` order; turning a module off removes its part, and with nothing to show the area is hidden.
+- `quick-tools`: a part of the Quick tools area of the home screen. The area has one folded group per source: the user's own Quick tools, then each Graft (its `cards`, then its turned-on modules with a `quick-tools` component, in `modules:` order); turning a module off removes its part, and with nothing to show the area is hidden.
 - `chat-data-show`: data you show inside one of your replies, such as a block (a Chat data show Module).
 - `toolbar`: a tool of the Toolbox (a rail of icon buttons floating at the right of an open chat; click one to open it). A tool opens in a card of one fixed size over the chat with the open chat's own information (it scrolls inside); the component gets `afe.chatId()` and `afe.outputs(chatId)` and is created again for each chat.
 - `chat-info`: a chip above the message box of an open chat (hover for a hint, click to open a panel above it, one at a time). For live status of the open chat; created again for each chat, same `afe` API as `toolbar`.
@@ -35,10 +35,9 @@ Every key is optional; unknown keys are errors. Paths are relative to the Graft 
 
 There is no `version:` key: a git Graft's version is its release tag. Keep `CHANGELOG.md` current (`## [Unreleased]` while you work), then `afe graft publish patch|minor|major` tags the next version once `afe check` passes; the author pushes the tag.
 
-A Graft can be installed into a running AFE (from git or a folder). The default Graft brings everything below; an **add-on** (any other installed Graft) brings only `modules:` and `description:` and its other keys (`title`, `logo`, `icon`, `auth`, `afe`, `include`, `builtins`) are ignored with a warning. Its components may use npm packages: commit `package.json` and `bun.lock` (installed with scripts off); the build reads nothing outside this folder, and a link leaving it is refused. Users review the source before installing, because this code runs in their browser session.
+A Graft can be installed into a running AFE (from git or a folder). The default Graft brings everything below; an **add-on** (any other installed Graft) brings only `modules:` and `description:` and its other keys (`title`, `logo`, `icon`, `auth`, `include`, `builtins`) are ignored with a warning. Its components may use npm packages: commit `package.json` and `bun.lock` (installed with scripts off); the build reads nothing outside this folder, and a link leaving it is refused. Users review the source before installing, because this code runs in their browser session.
 
 ```yaml
-afe: x.y.z # the AFE version this Graft runs (written by `afe graft create`)
 id: my-graft # lowercase-kebab, not `afe`; the source of this Graft's module ids (default: the folder name)
 title: My App # app name shown in the sidebar and the tab
 description: One line about this Graft # optional, shown when it is installed and listed
@@ -47,7 +46,7 @@ icon: assets/favicon.ico # browser tab icon, shown once signed in (.ico or any i
 auth: none # none | accounts | oidc | ./auth/x.ts (a plugin of the Graft); AFE_AUTH wins over it; see AFE's docs/auth.md
 approval: ask # ask (with "Allow for this session") | yolo (never ask)
 assisted: false # true: new chats are guided, the assistant only answers with questions to click
-cards: # Quick tools, first in the home screen's Quick tools area; a click sends the prompt
+cards: # Quick tools, under this Graft's name; Launch sends the prompt, Prepare puts it in the message box. Optional per card: grafts: [ids loaded with this one], mcp: [servers of .mcp.json it needs]
   - title: Render a video
     description: Vertical video for Reels
     prompt: Render my latest animation as a vertical 60fps video.
@@ -87,7 +86,7 @@ Each component receives two props:
 - `props`: data from `afe.yaml` (`modules[].props`) or from your chat reply. Treat it as untrusted: check types before use.
 - `afe`: an `AfeContext`
   - `afe.send(text, { note })`: send a message to you, as if the user typed it (this is how a form "submits"). `note` (optional text, at most 2000 characters) is read by you and never shown to the user: put an id or a detail there and keep `text` a clean sentence; a longer or non-text note throws and sends nothing.
-  - `afe.confirmSend(text, { note })`: like `afe.send`, but the user first sees the exact message in a dialog, picks the chat (this one, another, or a new one) and presses Send; resolves `{ sent: true, chatId }` or `{ sent: false }` (cancelled). Use it for an action that starts work (regenerate, delete), `afe.send` for a plain "send this now".
+  - `afe.confirmSend(text, { note, chatType })`: like `afe.send`, but the user first sees the exact message in a dialog and picks a chat that loaded your Graft, or a new one (the start screen opens with the message, your Graft and `chatType`: `'chat'` by default, `'dev'` or `'scheduled'`; they send it). Resolves `{ sent: true, chatId }` once sent, or `{ sent: false }` (cancelled or dropped). Use it for an action that starts work (regenerate, delete), `afe.send` for a plain "send this now".
   - `afe.moveFiles({ chatId, path })`: opens AFE's own dialog to move the files the assistant made in a chat (the open one by default), or in its folder `path` (`outputs/shots`), to a folder the user picks; resolves `{ moved: true, folder }` or `{ moved: false }`. `afe.deleteChat(chatId?)`: opens AFE's own delete dialog, which offers to move the files first; resolves `{ deleted: true }` or `{ deleted: false }`. Nothing happens before the user confirms. Both reject for a chat that did not load this Graft, a path that leaves the chat, and while such a dialog is open. Never build your own.
   - `afe.badge({ count, tone })`: a small number on this module's Toolbox tab in the open chat (`tone` accent/warning/success/danger); `afe.badge(null)` removes it. Call it from the `toolbar-badge` component so the number is there before the tool is opened.
   - `afe.fileUrl(path)`: URL to show or download a file in a chat folder.
