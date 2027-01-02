@@ -4,6 +4,8 @@ All notable changes to this Graft. Versions are git tags (`v1.2.3`), newest sect
 
 ## [Unreleased]
 
+## [0.14.0] - 2027-01-02
+
 ### Added
 
 - Quick tools on AFE's start screen: Make art or sound.
