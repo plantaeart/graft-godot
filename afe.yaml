@@ -1,6 +1,5 @@
 # Graft with a UI part: what users see (branding, modules, optionally other Grafts). Edit it, then run `afe check` here.
-# `afe`: the AFE version this Graft runs. `id`: lowercase-kebab, the source of this Graft's modules (`<id>/<module>`).
-afe: 0.58.0
+# `id`: lowercase-kebab, the source of this Graft's modules (`<id>/<module>`).
 id: graft-godot
 title: Graft Godot
 description: Create 2D (and 3D) Godot games from idea to release with spec-driven development, a deterministic verify gate, and sprites and sound written as code.
@@ -23,6 +22,9 @@ cards:
   - title: Check my game
     description: "The verify gate: import, scripts, art, lint, unit, scene, e2e, and pictures of the game"
     prompt: "Run the verify gate on my game and report PASS or FAIL for each step, with the first failure. Open the pictures of its look step and tell me what looks wrong."
+  - title: "Make art or sound"
+    description: "Sprites, tiles, sound effects and music written as code"
+    prompt: "I want new art or sound for my game. Use the afe-godot-art skill: ask me which game and what I need."
 #   - id: my-graft
 #     label: My Graft # name in the Grafts page (default: the folder or repository name)
 #     path: ../my-graft # relative to this folder (in a compose deploy: an absolute path under AFE_GRAFTS_DIR instead); or `git: <url>` (+ `ref`, `update: pinned|auto`)
